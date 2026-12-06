@@ -79,6 +79,7 @@ body{background:#000}
 .follow-box{background:#FFF8D6;border:2px solid #FFD600;border-radius:12px;padding:10px;margin-top:10px}
 .follow-box textarea{width:100%;padding:10px;border:2px solid #ddd;border-radius:10px;font-size:14px;min-height:80px;resize:none;font-family:Arial}
 .follow-msg{background:#FFF8D6;border:2px solid #FFD600;border-radius:10px;padding:10px;margin-top:8px}
+.admin-box-head{cursor:pointer;border:3px solid #eee;border-radius:14px;padding:14px}
 </style>
 </head>
 <body>
@@ -108,11 +109,14 @@ body{background:#000}
 <div id="p-admin-all" class="page">
 <div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>🔐 البلاصة ديالك بوحدك 👑</b></div></div>
 <div class="sheet">
-<div class="wallet"><b>👑 مرحبا بيك أ مول التطبيق<br>هنا كتشوف كلشي بوحدك - تا واحد ما كيشوف معاك</b></div>
+<div class="wallet"><b>👑 مرحبا بيك أ مول التطبيق<br>برك على أي صندوق باش يتحل - و برك عليه عاوتاني باش يتسد</b></div>
 <div class="box-yellow"><b>🔥 Firebase - الحالة</b><p id="firebaseStatus" style="font-size:13px;line-height:1.7;margin-top:6px">⏳ كنشوف واش Firebase خدام...</p><button class="btn btn-yellow" onclick="refreshFromFirebase()">🔄 جيب البيانات من Firebase دابا</button></div>
-<div class="box-yellow"><b>📩 الشكايات - جاوب عليهم حدا حدا 👇 - بريفي</b><p style="font-size:13px;color:#666;margin-top:4px">كتب الرد حدا كل شكاية - و برك جاوب - الرد كيبقا بريفي بينك و بين مول الشكاية</p><div id="adminAllComplaints" style="margin-top:8px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearComplaints();renderAdminAll()">🗑️ مسح كاع الشكايات</button></div>
-<div class="box"><b>🚗 الشيفورا اللي تسجلو - <span id="adminDriversCount">0</span></b><div id="adminAllDrivers" style="margin-top:8px;display:flex;flex-direction:column;gap:12px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllDrivers()">🗑️ مسح كاع الشيفورا</button></div>
-<div class="box"><b>👨‍🦱 الكليان اللي قلبو - <span id="adminClientsCount">0</span></b><div id="adminAllClients" style="margin-top:8px;display:flex;flex-direction:column;gap:10px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllClients()">🗑️ مسح كاع الكليان</button></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxComplaints')" style="border-color:#FF3B30;background:#FFEBEE"><b style="font-size:18px">📩 صندوق الشكايات 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">جاوب عليهم حدا حدا - بريفي</p></div>
+<div id="boxComplaints" style="display:none"><div class="box-yellow"><div id="adminAllComplaints"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearComplaints();renderAdminAll()">🗑️ مسح كاع الشكايات</button></div></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxDrivers')" style="border-color:#00E676;background:#E8FFF1"><b style="font-size:18px">🚗 صندوق الشيفورا - <span id="adminDriversCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الشيفورا اللي تسجلو - تصاورهم و نمرهم</p></div>
+<div id="boxDrivers" style="display:none"><div class="box"><div id="adminAllDrivers" style="display:flex;flex-direction:column;gap:12px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllDrivers()">🗑️ مسح كاع الشيفورا</button></div></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxClients')" style="border-color:#FFD600;background:#FFF8D6"><b style="font-size:18px">👨‍🦱 صندوق الكليان - <span id="adminClientsCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الكليان اللي قلبو على كورسة</p></div>
+<div id="boxClients" style="display:none"><div class="box"><div id="adminAllClients" style="display:flex;flex-direction:column;gap:10px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllClients()">🗑️ مسح كاع الكليان</button></div></div>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
 </div>
 </div>
@@ -328,16 +332,11 @@ function updateFirebaseStatus(){let el=document.getElementById('firebaseStatus')
 async function refreshFromFirebase(){updateFirebaseStatus();if(!FIREBASE_URL)return alert('⚠️ عافاك لصق رابط Firebase بعدا');let d=await fbGet('drivers');let c=await fbGet('complaints');let r=await fbGet('requests');if(d!==null)localStorage.setItem('injarive_all_drivers',JSON.stringify(d));if(c!==null)localStorage.setItem('injarive_complaints',JSON.stringify(c));if(r!==null)localStorage.setItem('injarive_requests',JSON.stringify(r));renderAdminAll();alert('✅ جبت البيانات من Firebase');}
 function adminClick(){adminClicks++;if(adminClickTimer)clearTimeout(adminClickTimer);adminClickTimer=setTimeout(()=>{adminClicks=0;},2000);if(adminClicks>=5){adminClicks=0;document.getElementById('secretCodeInput').value='';document.getElementById('secretMsg').textContent='';showPage('p-secret-code');}}
 function checkSecretCode(){let v=document.getElementById('secretCodeInput').value.trim();if(v===SECRET_CODE){updateFirebaseStatus();refreshFromFirebase();renderAdminAll();showPage('p-admin-all');}else{document.getElementById('secretMsg').textContent='❌ الكود غالط - عاود جرب';}}
+function toggleAdmin(id){let el=document.getElementById(id);if(!el)return;let wasOpen=el.style.display==='block';['boxComplaints','boxDrivers','boxClients'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display='none';});if(!wasOpen)el.style.display='block';}
 function getAllDrivers(){try{return JSON.parse(localStorage.getItem('injarive_all_drivers')||'[]');}catch(e){return[];}}
 function saveAllDriver(d){let l=getAllDrivers();l=l.filter(x=>x.phone!==d.phone);l.push(d);localStorage.setItem('injarive_all_drivers',JSON.stringify(l));fbPush('drivers',d);}
 function getMyPhone(){return localStorage.getItem('injarive_my_phone')||'';}
-async function refreshMyComplaints(){
-  let msg=document.getElementById('myCompMsg');if(msg)msg.textContent='⏳ كنجيب الرد الجديد...';
-  let c=await fbGet('complaints');
-  if(c!==null){localStorage.setItem('injarive_complaints',JSON.stringify(c));}
-  renderMyComplaints();
-  if(msg)msg.textContent='✅ جبت ليك آخر الردود - شوف دابا';
-}
+async function refreshMyComplaints(){let msg=document.getElementById('myCompMsg');if(msg)msg.textContent='⏳ كنجيب الرد الجديد...';let c=await fbGet('complaints');if(c!==null){localStorage.setItem('injarive_complaints',JSON.stringify(c));}renderMyComplaints();if(msg)msg.textContent='✅ جبت ليك آخر الردود - شوف دابا';}
 function renderMyComplaints(){
   let myPhone=getMyPhone();
   let all=getComplaints();
@@ -368,18 +367,7 @@ function renderMyComplaints(){
   });
   box.innerHTML=h;
 }
-function sendFollowUp(i){
-  let l=getComplaints();
-  let input=document.getElementById('followInput-'+i);
-  let txt=input ? input.value.trim() : '';
-  if(!txt) return alert('❌ كتب المساج بعدا');
-  if(!l[i].followUps) l[i].followUps=[];
-  l[i].followUps.push({text:txt, date:new Date().toLocaleString('fr-FR'), time:Date.now()});
-  setComplaints(l);
-  if(l[i]._fbKey){let copy={...l[i]};delete copy._fbKey;fbUpdate('complaints',l[i]._fbKey,copy);}
-  alert('✅ صيفطنا غير المساج - بلا شكاية جديدة');
-  renderMyComplaints();
-}
+function sendFollowUp(i){let l=getComplaints();let input=document.getElementById('followInput-'+i);let txt=input?input.value.trim():'';if(!txt)return alert('❌ كتب المساج بعدا');if(!l[i].followUps)l[i].followUps=[];l[i].followUps.push({text:txt,date:new Date().toLocaleString('fr-FR'),time:Date.now()});setComplaints(l);if(l[i]._fbKey){let copy={...l[i]};delete copy._fbKey;fbUpdate('complaints',l[i]._fbKey,copy);}alert('✅ صيفطنا غير المساج - بلا شكاية جديدة');renderMyComplaints();}
 function renderAdminAll(){
   updateFirebaseStatus();
   let comps=getComplaints();
@@ -406,7 +394,7 @@ function renderAdminAll(){
   else{let h='';reqs.slice().reverse().forEach(r=>{let when=r.time?new Date(r.time).toLocaleString('fr-FR'):(r.when||'دابا');h+='<div class="box" style="background:#fff"><b>📍 من: '+r.from+'</b><br>🎯 لين: '+r.to+'<br>💰 '+r.price+' درهم - 👥 '+r.persons+' - '+getVehicleIcon(r.vehicle)+' '+r.vehicle+'<br>🕐 فوقاش قلب : <b>'+when+'</b> - بغا يمشي : '+(r.when||'دابا')+'<br><button onclick="deleteAdminClient(\''+r.id+'\')" style="background:#FF3B30;color:#fff;border:none;padding:8px 12px;border-radius:10px;cursor:pointer;margin-top:6px;font-weight:900">🗑️ مسح هاد الكليان</button></div>';});boxCl.innerHTML=h;}
 }
 function replyAdminComplaint(i){let l=getComplaints();let input=document.getElementById('replyInput-'+i);let txt=input?input.value.trim():'';if(!txt)return alert('❌ كتب الرد بعدا');l[i].reply=txt;l[i].replyDate=new Date().toLocaleString('fr-FR');setComplaints(l);if(l[i]._fbKey){let copy={...l[i]};delete copy._fbKey;fbUpdate('complaints',l[i]._fbKey,copy);}renderAdminAll();alert('✅ صيفطنا الرد - و بقا محفوظ حدا هاد الشكاية - بريفي');}
-function replyFollowUp(i,fi){let l=getComplaints();let input=document.getElementById('followReply-'+i+'-'+fi);let txt=input?input.value.trim():'';if(!txt)return alert('❌ كتب الرد بعدا');if(!l[i].followUps) l[i].followUps=[];l[i].followUps[fi].reply=txt;l[i].followUps[fi].replyDate=new Date().toLocaleString('fr-FR');setComplaints(l);if(l[i]._fbKey){let copy={...l[i]};delete copy._fbKey;fbUpdate('complaints',l[i]._fbKey,copy);}renderAdminAll();alert('✅ صيفطنا الرد على المساج الجديد');}
+function replyFollowUp(i,fi){let l=getComplaints();let input=document.getElementById('followReply-'+i+'-'+fi);let txt=input?input.value.trim():'';if(!txt)return alert('❌ كتب الرد بعدا');if(!l[i].followUps)l[i].followUps=[];l[i].followUps[fi].reply=txt;l[i].followUps[fi].replyDate=new Date().toLocaleString('fr-FR');setComplaints(l);if(l[i]._fbKey){let copy={...l[i]};delete copy._fbKey;fbUpdate('complaints',l[i]._fbKey,copy);}renderAdminAll();alert('✅ صيفطنا الرد على المساج الجديد');}
 function deleteAdminDriver(phone){if(!confirm('واش بغيتي تمسح هاد الشيفور ؟'))return;let l=getAllDrivers();let f=l.find(x=>x.phone===phone);if(f&&f._fbKey)fbDelete('drivers',f._fbKey);l=l.filter(x=>x.phone!==phone);localStorage.setItem('injarive_all_drivers',JSON.stringify(l));renderAdminAll();}
 function deleteAdminClient(id){if(!confirm('واش بغيتي تمسح هاد الكليان ؟'))return;let l=getRequests();let f=l.find(x=>x.id===id);if(f&&f._fbKey)fbDelete('requests',f._fbKey);l=l.filter(x=>x.id!==id);setRequests(l);renderAdminAll();}
 function deleteAdminComplaint(i){if(!confirm('واش بغيتي تمسح هاد الشكاية ؟'))return;let l=getComplaints();let f=l[i];if(f&&f._fbKey)fbDelete('complaints',f._fbKey);l.splice(i,1);setComplaints(l);renderAdminAll();}
