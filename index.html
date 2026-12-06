@@ -92,8 +92,6 @@ body{background:#000}
 .follow-box textarea{width:100%;padding:10px;border:2px solid #ddd;border-radius:10px;font-size:14px;min-height:80px;resize:none;font-family:Arial}
 .follow-msg{background:#FFF8D6;border:2px solid #FFD600;border-radius:10px;padding:10px;margin-top:8px}
 .admin-box-head{cursor:pointer;border:3px solid #eee;border-radius:14px;padding:14px}
-.white-text{color:#fff}
-.yellow-text{color:#FFD600}
 </style>
 </head>
 <body>
@@ -309,18 +307,17 @@ body{background:#000}
 </div>
 </div>
 <div id="p-wallet" class="page">
-<div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>الحساب ديالي 💰</b></div></div>
+<div class="topbar"><div><b>الحساب ديالي 💰 - 🟢 انت مسجل</b></div></div>
 <div class="sheet">
 <div class="wallet2"><p>الكورسات ديالك</p><h2 style="font-size:36px"><span id="ridesCount">0</span> كورسة</h2><p>فلوس دخلتي: <span id="earned">0</span> درهم</p></div>
 <div class="box" id="driverSummaryBox" style="display:none"><b>✅ الحساب ديالك:</b><p id="driverSummary" style="font-size:14px;line-height:1.8;margin-top:6px"></p><img id="driverSummaryImg" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:8px;display:none"></div>
 <div class="box-grey"><b>🏦 الخلاص ديال الشركة - هنا غادي يبان من بعد</b><p style="font-size:13px;color:#666;margin-top:6px">COMPANY_PAYMENT_LINK - خاوي دابا</p></div>
 <div class="box-yellow"><b>💰 الخلاص بـ كاش بليس - Cash Plus</b><p style="font-size:13px;color:#666;margin-top:6px;line-height:1.7">هنا غادي تبان نمرة كاش بليس ديال الشركة</p><button class="btn btn-yellow" onclick="payViaCashPlus()">💰 خلص عبر كاش بليس</button><p style="font-size:11px;color:#999;margin-top:6px">CASHPLUS_NUMBER = "" - بلاصة خاوية</p></div>
 <button class="btn" onclick="goService()">دخل للخدمة - شوف الطلبات 🗺️</button>
-<button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
 </div>
 </div>
 <div id="p-driver-home" class="page">
-<div class="topbar"><button class="back" onclick="goOffline();showPage('p-wallet')">⬅</button><div><b>الخدمة - الطلبات 📩</b></div></div>
+<div class="topbar"><div><b>الخدمة - الطلبات 📩 - 🟢 انت أونلاين</b></div></div>
 <div class="sheet">
 <div class="wallet2" style="padding:12px"><b>🟢 أنت أونلاين دابا - الكليان كيشوفوك<br>كورسات درتي: <span id="ridesCount2">0</span></b></div>
 <div id="driverRequests"><div class="box" style="text-align:center;color:#666">تسنى... حتى يجي شي طلب حقيقي من شي كليان...</div></div>
@@ -347,6 +344,7 @@ async function refreshFromFirebase(){updateFirebaseStatus();if(!FIREBASE_URL)ret
 function adminClick(){adminClicks++;if(adminClickTimer)clearTimeout(adminClickTimer);adminClickTimer=setTimeout(()=>{adminClicks=0;},2000);if(adminClicks>=5){adminClicks=0;document.getElementById('secretCodeInput').value='';document.getElementById('secretMsg').textContent='';showPage('p-secret-code');}}
 function checkSecretCode(){let v=document.getElementById('secretCodeInput').value.trim();if(v===SECRET_CODE){updateFirebaseStatus();refreshFromFirebase();renderAdminAll();showPage('p-admin-all');}else{document.getElementById('secretMsg').textContent='❌ الكود غالط - عاود جرب';}}
 function toggleAdmin(id){let el=document.getElementById(id);if(!el)return;let wasOpen=el.style.display==='block';['boxComplaints','boxDrivers','boxClients'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display='none';});if(!wasOpen)el.style.display='block';}
+function isDriverLogged(){return !!localStorage.getItem('injarive_my_driver_phone');}
 function getAllDrivers(){try{return JSON.parse(localStorage.getItem('injarive_all_drivers')||'[]');}catch(e){return[];}}
 function saveAllDriver(d){let l=getAllDrivers();l=l.filter(x=>x.phone!==d.phone);l.push(d);localStorage.setItem('injarive_all_drivers',JSON.stringify(l));fbPush('drivers',d);}
 function getMyPhone(){return localStorage.getItem('injarive_my_phone')||'';}
@@ -427,7 +425,39 @@ function getComplaints(){try{return JSON.parse(localStorage.getItem('injarive_co
 function setComplaints(l){localStorage.setItem('injarive_complaints',JSON.stringify(l));}
 function clearComplaints(){if(!confirm('واش بغيتي تمسح كاع الشكايات ؟'))return;fbClear('complaints');setComplaints([]);renderAdminAll();}
 function updateDriverForm(){let isMoto=(driverType=='دراجة نارية');let isTri=(driverType=='دراجة ثلاث عجلات');let icon=isMoto?'🏍️':isTri?'🛺':'🚗';let nameAr=isMoto?'دراجة نارية':isTri?'دراجة ثلاث عجلات':'السيارة';let nameFr=isMoto?'moto':isTri?'triporteur':'voiture';let ex=isMoto?'مثلا: Honda - Yamaha':isTri?'مثلا: Triporteur':'مثلا: Dacia Logan - Clio 4';let l3=document.getElementById('labelType3');if(l3)l3.textContent='3 - نوع '+nameAr+' '+icon+' / Type de '+nameFr;let i3=document.getElementById('iconType3');if(i3)i3.textContent=icon;let dCar=document.getElementById('dCar');if(dCar)dCar.placeholder=ex;let l7=document.getElementById('labelType7');if(l7)l7.textContent='7 - صور '+nameAr+' من القدام '+icon;let i7=document.getElementById('iconType7');if(i7)i7.textContent=icon;let l7b=document.getElementById('labelType7b');if(l7b)l7b.textContent=nameAr+' من القدام';let top=document.getElementById('driverTypeIcon');if(top)top.textContent=icon;}
-function showPage(id,type){if(type){driverType=type;updateDriverForm();}document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});var p=document.getElementById(id);if(p){p.classList.add('active');p.style.display='flex';}window.scrollTo(0,0);document.getElementById('ridesCount').textContent=rides;document.getElementById('earned').textContent=earned;let r2=document.getElementById('ridesCount2');if(r2)r2.textContent=rides;if(id=='p-driver-home')startDriverPolling();if(id=='p-map-pick')setTimeout(initRealMap,200);if(id=='p-my-complaints'){fbGet('complaints').then(c=>{if(c!==null)localStorage.setItem('injarive_complaints',JSON.stringify(c));renderMyComplaints();});}}
+function showPage(id,type){
+  // بلوكاج الشيفور - إلا كان مسجل و بغا يدخل للتسجيل عاوتاني - رجعو للحساب
+  if(id==='p-driver-login' && isDriverLogged()){id='p-wallet';}
+  // بلوكاج - إلا كان الشيفور في الحساب / الخدمة و بغا يرجع للدار - ما نخليوهش
+  if(id==='p-home' && isDriverLogged()){
+    let w=document.getElementById('p-wallet');
+    let dh=document.getElementById('p-driver-home');
+    let ps=document.getElementById('p-pay-success');
+    if((w&&w.classList.contains('active'))||(dh&&dh.classList.contains('active'))||(ps&&ps.classList.contains('active'))){return;}
+  }
+  if(type){driverType=type;updateDriverForm();}
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});
+  var p=document.getElementById(id);
+  if(p){p.classList.add('active');p.style.display='flex';}
+  window.scrollTo(0,0);
+  document.getElementById('ridesCount').textContent=rides;
+  document.getElementById('earned').textContent=earned;
+  let r2=document.getElementById('ridesCount2');if(r2)r2.textContent=rides;
+  if(id=='p-driver-home')startDriverPolling();
+  if(id=='p-map-pick')setTimeout(initRealMap,200);
+  if(id=='p-my-complaints'){fbGet('complaints').then(c=>{if(c!==null)localStorage.setItem('injarive_complaints',JSON.stringify(c));renderMyComplaints();});}
+  if(id=='p-wallet' && isDriverLogged()){afterPaySuccessSilent();}
+}
+function afterPaySuccessSilent(){
+  let sum=document.getElementById('driverSummaryBox');
+  let txt=document.getElementById('driverSummary');
+  let img=document.getElementById('driverSummaryImg');
+  if(!sum||!txt)return;
+  sum.style.display='block';
+  txt.innerHTML='🚗 '+(localStorage.getItem('injarive_my_driver_type')||driverType||'السيارة')+' - '+(localStorage.getItem('injarive_my_driver_car')||'');
+  let ph=localStorage.getItem('injarive_my_driver_photo');
+  if(ph&&img){img.src=ph;img.style.display='block';}
+}
 function sendComplaint(){let n=document.getElementById('compName').value.trim();let ph=document.getElementById('compPhone').value.trim();let ty=document.getElementById('compType').value;let t=document.getElementById('compText').value.trim();if(!t)return alert('كتب الشكاية بعدا');if(!n)n='بلا سمية';if(!ph)return alert('❌ كتب النمرة بعدا - باش تشوف الرد ديالك من بعد');localStorage.setItem('injarive_my_phone',ph);let list=getComplaints();let obj={name:n,phone:ph,type:ty,text:t,date:new Date().toLocaleString('fr-FR'),time:Date.now()};list.push(obj);setComplaints(list);fbPush('complaints',obj);document.getElementById('compName').value='';document.getElementById('compPhone').value='';document.getElementById('compText').value='';alert('✅ صيفطنا الشكاية ديالك! غير انت و مول التطبيق اللي غادي يشوفوها - بريفي');showPage('p-my-complaints');}
 function setV(v){vehicle=v;['cc1','cc2','ccTri'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('active');});if(v=='السيارة')document.getElementById('cc1').classList.add('active');if(v=='دراجة نارية')document.getElementById('cc2').classList.add('active');if(v=='دراجة ثلاث عجلات')document.getElementById('ccTri').classList.add('active');}
 function setPersons(n){persons=n;['pc1','pc2','pc3'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById('pc'+n).classList.add('active');}
@@ -447,7 +477,7 @@ function chooseDriver(phone){let online=getOnline().find(d=>d.phone===phone);if(
 function pollClientNego(){let reqId=localStorage.getItem('injarive_my_req');let negos=getNegos();let n=negos.find(x=>x.reqId===reqId);if(!n)return;if(n.driverPrice){document.getElementById('negoHis').textContent=n.driverPrice+' درهم';document.getElementById('negoMsg').textContent='💬 الشيفور قترح عليك: '+n.driverPrice+' درهم - واش موافق؟';}if(n.final){document.getElementById('negoFinal').textContent=n.final+' درهم ✅';document.getElementById('acceptBtn').style.display='block';document.getElementById('negoMsg').textContent='✅ صافي تافقتو على '+n.final+' درهم - برك وافق';}}
 function propose(){let v=document.getElementById('newPrice').value;if(!v)return alert('❌ كتب الثمن بعدا');let reqId=localStorage.getItem('injarive_my_req');let negos=getNegos();let n=negos.find(x=>x.reqId===reqId);if(!n)return;n.clientPrice=parseInt(v);n.status='client_proposed';setNegos(negos);document.getElementById('negoMy').textContent=v+' درهم';document.getElementById('negoMsg').textContent='✅ صيفطنا '+v+' درهم للشيفور - تسنى يرد عليك...';document.getElementById('newPrice').value='';}
 function acceptPrice(){let reqId=localStorage.getItem('injarive_my_req');let negos=getNegos();let n=negos.find(x=>x.reqId===reqId);let final=n?n.final||n.driverPrice||n.clientPrice:myPrice;document.getElementById('finalPriceShow').textContent=final;document.getElementById('payAmount').textContent=final;document.getElementById('donePrice').textContent=final;if(n){n.status='accepted';n.final=final;setNegos(negos);}showPage('p-map');}
-function registerDriver(){let n=document.getElementById('dName').value.trim();let ph=document.getElementById('dPhone').value.replace(/[\s-]/g,'');let car=document.getElementById('dCar').value.trim();let err=document.getElementById('driverError');err.textContent='';if(!n)return err.textContent='❌ كتب السمية الكاملة بعدا';if(!/^0[567]\d{8}$/.test(ph))return err.textContent='❌ النمرة خاصها تبدا بـ 06 / 07 و تكون 10 أرقام';if(!car)return err.textContent='❌ كتب نوع السيارة / الموطور بعدا';if(!document.getElementById('driverTerms').checked)return err.textContent='❌ عافاك علم على ✅ قريت و وافقت على شروط الاستعمال';let photo=driverPhotos.self||'https://i.pravatar.cc/100?img=12';localStorage.setItem('injarive_my_driver_phone',ph);localStorage.setItem('injarive_my_driver_name',n);localStorage.setItem('injarive_my_driver_car',car);localStorage.setItem('injarive_my_driver_photo',photo);localStorage.setItem('injarive_driver_accepted_terms',new Date().toISOString());driverName=n;driverPhone=ph;let obj={name:n,phone:ph,vehicle:driverType,type:driverType,car:car,photo:photo,idFront:driverPhotos.idFront||'',idBack:driverPhotos.idBack||'',carFrontPlate:driverPhotos.carFrontPlate||'',permisFront:driverPhotos.permisFront||'',permisBack:driverPhotos.permisBack||'',carteGrise:driverPhotos.carteGrise||'',acceptedTermsAt:new Date().toISOString(),date:new Date().toLocaleString('fr-FR'),time:Date.now()};saveAllDriver(obj);driverPhotos={self:"",carFrontPlate:"",idFront:"",idBack:"",carteGrise:"",permisFront:"",permisBack:""};document.getElementById('successName').textContent=n;showPage('p-pay-success');}
+function registerDriver(){let n=document.getElementById('dName').value.trim();let ph=document.getElementById('dPhone').value.replace(/[\s-]/g,'');let car=document.getElementById('dCar').value.trim();let err=document.getElementById('driverError');err.textContent='';if(!n)return err.textContent='❌ كتب السمية الكاملة بعدا';if(!/^0[567]\d{8}$/.test(ph))return err.textContent='❌ النمرة خاصها تبدا بـ 06 / 07 و تكون 10 أرقام';if(!car)return err.textContent='❌ كتب نوع السيارة / الموطور بعدا';if(!document.getElementById('driverTerms').checked)return err.textContent='❌ عافاك علم على ✅ قريت و وافقت على شروط الاستعمال';let photo=driverPhotos.self||'https://i.pravatar.cc/100?img=12';localStorage.setItem('injarive_my_driver_phone',ph);localStorage.setItem('injarive_my_driver_name',n);localStorage.setItem('injarive_my_driver_car',car);localStorage.setItem('injarive_my_driver_photo',photo);localStorage.setItem('injarive_my_driver_type',driverType);localStorage.setItem('injarive_driver_accepted_terms',new Date().toISOString());driverName=n;driverPhone=ph;let obj={name:n,phone:ph,vehicle:driverType,type:driverType,car:car,photo:photo,idFront:driverPhotos.idFront||'',idBack:driverPhotos.idBack||'',carFrontPlate:driverPhotos.carFrontPlate||'',permisFront:driverPhotos.permisFront||'',permisBack:driverPhotos.permisBack||'',carteGrise:driverPhotos.carteGrise||'',acceptedTermsAt:new Date().toISOString(),date:new Date().toLocaleString('fr-FR'),time:Date.now()};saveAllDriver(obj);driverPhotos={self:"",carFrontPlate:"",idFront:"",idBack:"",carteGrise:"",permisFront:"",permisBack:""};document.getElementById('successName').textContent=n;showPage('p-pay-success');}
 function afterPaySuccess(){showPage('p-wallet');let sum=document.getElementById('driverSummaryBox');let txt=document.getElementById('driverSummary');let img=document.getElementById('driverSummaryImg');sum.style.display='block';txt.innerHTML='🚗 '+(driverType||'السيارة')+' - '+(document.getElementById('dCar').value||localStorage.getItem('injarive_my_driver_car')||'');let ph=localStorage.getItem('injarive_my_driver_photo');if(ph){img.src=ph;img.style.display='block';}}
 function goService(){let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let name=localStorage.getItem('injarive_my_driver_name')||driverName;let car=localStorage.getItem('injarive_my_driver_car')||'';let photo=localStorage.getItem('injarive_my_driver_photo')||'';if(!phone)return alert('❌ تسجل بعدا');let online=getOnline();online=online.filter(d=>d.phone!==phone);online.push({phone:phone,name:name,car:car,vehicle:driverType,photo:photo,lastSeen:Date.now()});setOnline(online);showPage('p-driver-home');startDriverPolling();}
 function goOffline(){let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let online=getOnline().filter(d=>d.phone!==phone);setOnline(online);}
