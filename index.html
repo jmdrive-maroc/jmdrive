@@ -352,7 +352,6 @@ async function fbGet(c){if(!FIREBASE_URL)return null;try{let r=await fetch(fbCle
 async function fbDelete(c,k){if(!FIREBASE_URL||!k)return;try{await fetch(fbCleanUrl()+'/'+c+'/'+k+'.json',{method:'DELETE'});}catch(e){}}
 async function fbClear(c){if(!FIREBASE_URL)return;try{await fetch(fbCleanUrl()+'/'+c+'.json',{method:'DELETE'});}catch(e){}}
 async function fbUpdate(c,k,d){if(!FIREBASE_URL||!k)return;try{await fetch(fbCleanUrl()+'/'+c+'/'+k+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}catch(e){}}
-// مسح من Firebase بالنمرة / بالـ ID - حيت الـ Key ما كيتخزنش عندنا
 async function fbDeleteByPhone(c,phone){let list=await fbGet(c);if(!list)return;for(let it of list){if(it.phone===phone&&it._fbKey)await fbDelete(c,it._fbKey);}}
 async function fbDeleteById(c,id){let list=await fbGet(c);if(!list)return;for(let it of list){if(it.id===id&&it._fbKey)await fbDelete(c,it._fbKey);}}
 function updateFirebaseStatus(){let el=document.getElementById('firebaseStatus');if(!el)return;if(!FIREBASE_URL){el.innerHTML='⚠️ Firebase مازال ما مربوطش';el.style.color='#FF6D00';}else{el.innerHTML='✅ Firebase مربوط - '+FIREBASE_URL+'<br>أي شيفور / كليان / شكاية من أي تيليفون - غادي يجي ليك هنا';el.style.color='green';}}
@@ -361,6 +360,16 @@ function adminClick(){adminClicks++;if(adminClickTimer)clearTimeout(adminClickTi
 function checkSecretCode(){let v=document.getElementById('secretCodeInput').value.trim();if(v===SECRET_CODE){updateFirebaseStatus();refreshFromFirebase();renderAdminAll();showPage('p-admin-all');}else{document.getElementById('secretMsg').textContent='❌ الكود غالط - عاود جرب';}}
 function toggleAdmin(id){let el=document.getElementById(id);if(!el)return;let wasOpen=el.style.display==='block';['boxComplaints','boxDrivers','boxClients','boxBlocked'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display='none';});if(!wasOpen)el.style.display='block';}
 function isDriverLogged(){return !!localStorage.getItem('injarive_my_driver_phone');}
+function clearMyDriverSession(){localStorage.removeItem('injarive_my_driver_phone');localStorage.removeItem('injarive_my_driver_name');localStorage.removeItem('injarive_my_driver_car');localStorage.removeItem('injarive_my_driver_photo');localStorage.removeItem('injarive_my_driver_type');let n=document.getElementById('dName');if(n)n.value='';let ph=document.getElementById('dPhone');if(ph)ph.value='';let car=document.getElementById('dCar');if(car)car.value='';let img=document.getElementById('imgSelf');if(img)img.src='';}
+async function checkDriverStillExists(){
+  let phone=localStorage.getItem('injarive_my_driver_phone');
+  if(!phone) return true;
+  let fbDrivers=await fbGet('drivers');
+  if(fbDrivers===null) return true;
+  let stillThere=fbDrivers.some(d=>d.phone===phone);
+  if(!stillThere){clearMyDriverSession();return false;}
+  return true;
+}
 function getBlocked(){try{return JSON.parse(localStorage.getItem('injarive_blocked')||'[]');}catch(e){return[];}}
 function setBlocked(l){localStorage.setItem('injarive_blocked',JSON.stringify(l));}
 function getBlockedClients(){try{return JSON.parse(localStorage.getItem('injarive_blocked_clients')||'[]');}catch(e){return[];}}
@@ -373,7 +382,7 @@ async function blockDriver(phone,name,car){
   let b=getBlocked();if(!b.some(x=>x.phone===phone)){b.push({phone:phone,name:name||'',car:car||'',type:'driver',date:new Date().toLocaleString('fr-FR'),time:Date.now()});setBlocked(b);fbPush('blocked',{phone:phone,name:name||'',car:car||'',type:'driver',date:new Date().toLocaleString('fr-FR'),time:Date.now()});}
   await fbDeleteByPhone('drivers',phone);
   let l=getAllDrivers().filter(x=>x.phone!==phone);localStorage.setItem('injarive_all_drivers',JSON.stringify(l));
-  if(localStorage.getItem('injarive_my_driver_phone')===phone){localStorage.removeItem('injarive_my_driver_phone');localStorage.removeItem('injarive_my_driver_name');localStorage.removeItem('injarive_my_driver_car');localStorage.removeItem('injarive_my_driver_photo');localStorage.removeItem('injarive_my_driver_type');}
+  if(localStorage.getItem('injarive_my_driver_phone')===phone)clearMyDriverSession();
   renderAdminAll();alert('✅ تبلوكا نهائيا - من عندك و من Firebase - واخا يدخل نفس المعلومات ما غاديش يدخل');
 }
 async function blockClient(id,from,to){
@@ -467,7 +476,7 @@ async function deleteAdminDriver(phone){
   if(!confirm('🗑️ واش بغيتي تمسح هاد الشيفور نهائيا ؟\nمن عندك و من Firebase - ما غاديش يرجع'))return;
   await fbDeleteByPhone('drivers',phone);
   let l=getAllDrivers().filter(x=>x.phone!==phone);localStorage.setItem('injarive_all_drivers',JSON.stringify(l));
-  if(localStorage.getItem('injarive_my_driver_phone')===phone){localStorage.removeItem('injarive_my_driver_phone');localStorage.removeItem('injarive_my_driver_name');localStorage.removeItem('injarive_my_driver_car');localStorage.removeItem('injarive_my_driver_photo');localStorage.removeItem('injarive_my_driver_type');}
+  if(localStorage.getItem('injarive_my_driver_phone')===phone)clearMyDriverSession();
   renderAdminAll();alert('✅ تمسح نهائيا - من عندك و من Firebase - ما غاديش يرجع');
 }
 async function deleteAdminClient(id){
@@ -483,7 +492,7 @@ async function deleteAdminComplaint(i){
   else if(f&&f._fbKey)await fbDelete('complaints',f._fbKey);
   l.splice(i,1);setComplaints(l);renderAdminAll();
 }
-function clearAllDrivers(){if(!confirm('واش بغيتي تمسح كاع الشيفورا نهائيا من Firebase ؟'))return;fbClear('drivers');localStorage.setItem('injarive_all_drivers',JSON.stringify([]));renderAdminAll();}
+function clearAllDrivers(){if(!confirm('واش بغيتي تمسح كاع الشيفورا نهائيا من Firebase ؟'))return;fbClear('drivers');localStorage.setItem('injarive_all_drivers',JSON.stringify([]));clearMyDriverSession();renderAdminAll();}
 function clearAllClients(){if(!confirm('واش بغيتي تمسح كاع الكليان نهائيا من Firebase ؟'))return;fbClear('requests');setRequests([]);renderAdminAll();}
 function getVehicleIcon(v){if(v=='دراجة نارية')return '🏍️';if(v=='دراجة ثلاث عجلات')return '🛺';return '🚗';}
 function setBooking(type){bookingWhen=type;document.getElementById('btnNow').classList.toggle('active',type==='now');document.getElementById('btnLater').classList.toggle('active',type==='later');document.getElementById('laterBox').style.display=type==='later'?'block':'none';document.getElementById('nowText').style.display=type==='now'?'block':'none';if(type==='later'){let today=new Date().toISOString().split('T')[0];let d=document.getElementById('bookDate');if(!d.value)d.value=today;d.min=today;}updateBookingSummary();}
@@ -498,10 +507,16 @@ function getComplaints(){try{return JSON.parse(localStorage.getItem('injarive_co
 function setComplaints(l){localStorage.setItem('injarive_complaints',JSON.stringify(l));}
 function clearComplaints(){if(!confirm('واش بغيتي تمسح كاع الشكايات ؟'))return;fbClear('complaints');setComplaints([]);renderAdminAll();}
 function updateDriverForm(){let isMoto=(driverType=='دراجة نارية');let isTri=(driverType=='دراجة ثلاث عجلات');let icon=isMoto?'🏍️':isTri?'🛺':'🚗';let nameAr=isMoto?'دراجة نارية':isTri?'دراجة ثلاث عجلات':'السيارة';let nameFr=isMoto?'moto':isTri?'triporteur':'voiture';let ex=isMoto?'مثلا: Honda - Yamaha':isTri?'مثلا: Triporteur':'مثلا: Dacia Logan - Clio 4';let l3=document.getElementById('labelType3');if(l3)l3.textContent='3 - نوع '+nameAr+' '+icon+' / Type de '+nameFr;let i3=document.getElementById('iconType3');if(i3)i3.textContent=icon;let dCar=document.getElementById('dCar');if(dCar)dCar.placeholder=ex;let l7=document.getElementById('labelType7');if(l7)l7.textContent='7 - صور '+nameAr+' من القدام '+icon;let i7=document.getElementById('iconType7');if(i7)i7.textContent=icon;let l7b=document.getElementById('labelType7b');if(l7b)l7b.textContent=nameAr+' من القدام';let top=document.getElementById('driverTypeIcon');if(top)top.textContent=icon;}
-function showPage(id,type){
-  if(id==='p-driver-login' && isDriverLogged()){
-    if(isDriverBlocked(localStorage.getItem('injarive_my_driver_phone'),localStorage.getItem('injarive_my_driver_name'))){id='p-blocked';}
-    else id='p-wallet';
+async function showPage(id,type){
+  if((id==='p-driver-login'||id==='p-wallet'||id==='p-driver-home') && isDriverLogged()){
+    let ok=await checkDriverStillExists();
+    if(!ok){
+      alert('🚫 تمسحتي من طرف مول التطبيق - خصك تعاود تسجل من جديد');
+      id='p-driver-login';
+    }else{
+      if(isDriverBlocked(localStorage.getItem('injarive_my_driver_phone'),localStorage.getItem('injarive_my_driver_name'))){id='p-blocked';}
+      else if(id==='p-driver-login') id='p-wallet';
+    }
   }
   if(id==='p-home' && isDriverLogged()){
     let w=document.getElementById('p-wallet');
@@ -553,7 +568,7 @@ function propose(){let v=document.getElementById('newPrice').value;if(!v)return 
 function acceptPrice(){let reqId=localStorage.getItem('injarive_my_req');let negos=getNegos();let n=negos.find(x=>x.reqId===reqId);let final=n?n.final||n.driverPrice||n.clientPrice:myPrice;document.getElementById('finalPriceShow').textContent=final;document.getElementById('payAmount').textContent=final;document.getElementById('donePrice').textContent=final;if(n){n.status='accepted';n.final=final;setNegos(negos);}showPage('p-map');}
 function registerDriver(){let n=document.getElementById('dName').value.trim();let ph=document.getElementById('dPhone').value.replace(/[\s-]/g,'');let car=document.getElementById('dCar').value.trim();let err=document.getElementById('driverError');err.textContent='';if(!n)return err.textContent='❌ كتب السمية الكاملة بعدا';if(!/^0[567]\d{8}$/.test(ph))return err.textContent='❌ النمرة خاصها تبدا بـ 06 / 07 و تكون 10 أرقام';if(isDriverBlocked(ph,n)){err.textContent='🚫 انت مبلوكي - ممنوع عليك تدخل';showPage('p-blocked');return;}if(!car)return err.textContent='❌ كتب نوع السيارة / الموطور بعدا';if(!document.getElementById('driverTerms').checked)return err.textContent='❌ عافاك علم على ✅ قريت و وافقت على شروط الاستعمال';let photo=driverPhotos.self||'https://i.pravatar.cc/100?img=12';localStorage.setItem('injarive_my_driver_phone',ph);localStorage.setItem('injarive_my_driver_name',n);localStorage.setItem('injarive_my_driver_car',car);localStorage.setItem('injarive_my_driver_photo',photo);localStorage.setItem('injarive_my_driver_type',driverType);localStorage.setItem('injarive_driver_accepted_terms',new Date().toISOString());driverName=n;driverPhone=ph;let obj={name:n,phone:ph,vehicle:driverType,type:driverType,car:car,photo:photo,idFront:driverPhotos.idFront||'',idBack:driverPhotos.idBack||'',carFrontPlate:driverPhotos.carFrontPlate||'',permisFront:driverPhotos.permisFront||'',permisBack:driverPhotos.permisBack||'',carteGrise:driverPhotos.carteGrise||'',acceptedTermsAt:new Date().toISOString(),date:new Date().toLocaleString('fr-FR'),time:Date.now()};saveAllDriver(obj);driverPhotos={self:"",carFrontPlate:"",idFront:"",idBack:"",carteGrise:"",permisFront:"",permisBack:""};document.getElementById('successName').textContent=n;showPage('p-pay-success');}
 function afterPaySuccess(){showPage('p-wallet');let sum=document.getElementById('driverSummaryBox');let txt=document.getElementById('driverSummary');let img=document.getElementById('driverSummaryImg');sum.style.display='block';txt.innerHTML='🚗 '+(driverType||'السيارة')+' - '+(document.getElementById('dCar').value||localStorage.getItem('injarive_my_driver_car')||'');let ph=localStorage.getItem('injarive_my_driver_photo');if(ph){img.src=ph;img.style.display='block';}}
-function goService(){let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let name=localStorage.getItem('injarive_my_driver_name')||driverName;if(isDriverBlocked(phone,name)){showPage('p-blocked');return;}let car=localStorage.getItem('injarive_my_driver_car')||'';let photo=localStorage.getItem('injarive_my_driver_photo')||'';if(!phone)return alert('❌ تسجل بعدا');let online=getOnline();online=online.filter(d=>d.phone!==phone);online.push({phone:phone,name:name,car:car,vehicle:driverType,photo:photo,lastSeen:Date.now()});setOnline(online);showPage('p-driver-home');startDriverPolling();}
+async function goService(){let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let name=localStorage.getItem('injarive_my_driver_name')||driverName;if(isDriverBlocked(phone,name)){showPage('p-blocked');return;}let ok=await checkDriverStillExists();if(!ok){alert('🚫 تمسحتي من طرف مول التطبيق - خصك تعاود تسجل');showPage('p-driver-login');return;}let car=localStorage.getItem('injarive_my_driver_car')||'';let photo=localStorage.getItem('injarive_my_driver_photo')||'';if(!phone)return alert('❌ تسجل بعدا');let online=getOnline();online=online.filter(d=>d.phone!==phone);online.push({phone:phone,name:name,car:car,vehicle:driverType,photo:photo,lastSeen:Date.now()});setOnline(online);showPage('p-driver-home');startDriverPolling();}
 function goOffline(){let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let online=getOnline().filter(d=>d.phone!==phone);setOnline(online);}
 function startDriverPolling(){let poll=setInterval(()=>{let page=document.getElementById('p-driver-home');if(!page||!page.classList.contains('active')){clearInterval(poll);return;}let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let online=getOnline();let me=online.find(d=>d.phone===phone);if(me){me.lastSeen=Date.now();setOnline(online);}let reqs=getRequests();let waiting=reqs.filter(r=>r.vehicle===driverType&&r.status==='waiting'&&Date.now()-r.time<600000);let box=document.getElementById('driverRequests');if(waiting.length==0){box.innerHTML='<div class="box" style="text-align:center;color:#666">تسنى... حتى يجي شي طلب حقيقي من شي كليان...</div>';}else{let h='';waiting.slice().reverse().forEach(r=>{h+='<div class="box" style="background:#fff;border:2px solid #00E676;margin-bottom:10px"><b>📍 من: '+r.from+'</b><br>🎯 لين: '+r.to+'<br>💰 '+r.price+' درهم - 👥 '+r.persons+' - '+(r.when||'دابا')+'<br><button onclick="driverAcceptRequest(\''+r.id+'\')" style="background:#00E676;color:#fff;border:none;padding:12px;border-radius:10px;cursor:pointer;font-weight:900;width:100%;margin-top:8px">✅ قبل هاد الكورسة</button></div>';});box.innerHTML=h;}let negos=getNegos();let myNego=negos.find(n=>n.driverPhone===phone&&n.status!=='accepted');if(myNego){let nb=document.getElementById('driverNegoBox');nb.style.display='block';document.getElementById('driverNegoText').innerHTML='💰 الكليان قترح: <b>'+myNego.clientPrice+' درهم</b>'+(myNego.driverPrice?'<br>💰 انت قترحتي: <b>'+myNego.driverPrice+' درهم</b>':'');}},2000);}
 function driverAcceptRequest(reqId){let reqs=getRequests();let r=reqs.find(x=>x.id===reqId);if(!r)return;let phone=localStorage.getItem('injarive_my_driver_phone')||driverPhone;let negos=getNegos();let ex=negos.find(n=>n.reqId===reqId);if(!ex){negos.push({reqId:reqId,driverPhone:phone,clientPrice:r.price,driverPrice:null,final:null,status:'waiting',created:Date.now()});setNegos(negos);}alert('✅ قبلتي الكورسة - تسنى الكليان يتفاوض معاك');}
