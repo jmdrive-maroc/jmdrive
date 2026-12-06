@@ -317,8 +317,9 @@ body{background:#000}
 </div>
 </div>
 <div id="p-driver-home" class="page">
-<div class="topbar"><div><b>الخدمة - الطلبات 📩 - 🟢 انت أونلاين</b></div></div>
+<div class="topbar"><button class="back" onclick="showPage('p-wallet')">⬅ رجع للحساب</button><div><b>الخدمة - الطلبات 📩 - 🟢 انت أونلاين</b></div></div>
 <div class="sheet">
+<button class="btn btn-yellow" onclick="showPage('p-wallet')">⬅ رجع للحساب ديالي - باش تخلص 💰</button>
 <div class="wallet2" style="padding:12px"><b>🟢 أنت أونلاين دابا - الكليان كيشوفوك<br>كورسات درتي: <span id="ridesCount2">0</span></b></div>
 <div id="driverRequests"><div class="box" style="text-align:center;color:#666">تسنى... حتى يجي شي طلب حقيقي من شي كليان...</div></div>
 <div class="box-yellow" id="driverNegoBox" style="display:none"><b>🤝 الكليان كيتفاوض معاك:</b><p id="driverNegoText" style="margin-top:6px"></p><div class="field" style="background:#fff;margin-top:8px"><input id="driverCounterPrice" type="number" placeholder="قترح ثمن"><button class="yellow" onclick="driverSendCounter()">صيفط</button></div><button class="btn" style="margin-top:8px" onclick="driverAcceptNego()">✅ وافق على هاد الثمن</button></div>
@@ -426,9 +427,7 @@ function setComplaints(l){localStorage.setItem('injarive_complaints',JSON.string
 function clearComplaints(){if(!confirm('واش بغيتي تمسح كاع الشكايات ؟'))return;fbClear('complaints');setComplaints([]);renderAdminAll();}
 function updateDriverForm(){let isMoto=(driverType=='دراجة نارية');let isTri=(driverType=='دراجة ثلاث عجلات');let icon=isMoto?'🏍️':isTri?'🛺':'🚗';let nameAr=isMoto?'دراجة نارية':isTri?'دراجة ثلاث عجلات':'السيارة';let nameFr=isMoto?'moto':isTri?'triporteur':'voiture';let ex=isMoto?'مثلا: Honda - Yamaha':isTri?'مثلا: Triporteur':'مثلا: Dacia Logan - Clio 4';let l3=document.getElementById('labelType3');if(l3)l3.textContent='3 - نوع '+nameAr+' '+icon+' / Type de '+nameFr;let i3=document.getElementById('iconType3');if(i3)i3.textContent=icon;let dCar=document.getElementById('dCar');if(dCar)dCar.placeholder=ex;let l7=document.getElementById('labelType7');if(l7)l7.textContent='7 - صور '+nameAr+' من القدام '+icon;let i7=document.getElementById('iconType7');if(i7)i7.textContent=icon;let l7b=document.getElementById('labelType7b');if(l7b)l7b.textContent=nameAr+' من القدام';let top=document.getElementById('driverTypeIcon');if(top)top.textContent=icon;}
 function showPage(id,type){
-  // بلوكاج الشيفور - إلا كان مسجل و بغا يدخل للتسجيل عاوتاني - رجعو للحساب
   if(id==='p-driver-login' && isDriverLogged()){id='p-wallet';}
-  // بلوكاج - إلا كان الشيفور في الحساب / الخدمة و بغا يرجع للدار - ما نخليوهش
   if(id==='p-home' && isDriverLogged()){
     let w=document.getElementById('p-wallet');
     let dh=document.getElementById('p-driver-home');
