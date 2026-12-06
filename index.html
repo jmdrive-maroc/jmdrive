@@ -10,27 +10,39 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#000}
-.page{display:none;min-height:100vh;max-width:600px;margin:0 auto;background:#000;flex-direction:column}
+.page{display:none;min-height:100vh;max-width:600px;margin:0 auto;background:#000;flex-direction:column;color:#fff}
 .page.active{display:flex}
-.topbar{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid #eee}
-.topbar b{font-size:22px}
-.sheet{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid #333;background:#000;color:#fff}
+.topbar b{font-size:22px;color:#fff}
+.sheet{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1;color:#fff}
+.sheet > p{color:#fff}
+.sheet > p.disclaimer{color:#bbb}
+.sheet .disclaimer{color:#bbb}
+.sheet > label{color:#fff}
+.box,.box-yellow,.box-grey,.card,.complaint-card,.driver,.neg,.wallet,.price-box,.booking-box,.picked-box,.photo-box,.follow-box,.follow-msg,.reply-box{color:#111}
+.box p,.box-yellow p,.box-grey p,.card p,.complaint-card p,.driver p,.neg p,.wallet p,.price-box p,.booking-box p,.picked-box p,.photo-box p{color:#333}
+.terms-check label{color:#111}
+.terms-check{color:#111}
+#p-driver-login .sheet > p{color:#fff;font-weight:900}
+#p-driver-login .sheet > p[style*="12px"]{color:#FFD600}
+#p-client .sheet > p{color:#fff}
 .card{background:#fff;border:3px solid #eee;border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;cursor:pointer;justify-content:center}
 .card.green{background:#E8FFF1;border-color:#00E676}.card.yellow{background:#FFF8D6;border-color:#FFD600}.card.red{background:#FFEBEE;border-color:#FF3B30}.card.orange{background:#FFF3E0;border-color:#FF9800}
 .card .icon{font-size:64px}
 .btn{background:#00E676;color:#fff;border:none;padding:17px;font-size:19px;font-weight:900;border-radius:16px;cursor:pointer;width:100%}
 .btn-dark{background:#111}.btn-yellow{background:#FFD600;color:#111}.btn-red{background:#FF3B30}.btn-grey{background:#ccc;color:#666}
-.back{background:#F2F2F2;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:17px}
-.field{display:flex;align-items:center;gap:10px;background:#F5F5F5;border-radius:14px;padding:14px}
-.field input,.field textarea,.field select{border:none;background:transparent;outline:none;width:100%;font-size:16px;font-weight:700;font-family:Arial}
+.back{background:#333;color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:17px}
+.field{display:flex;align-items:center;gap:10px;background:#F5F5F5;border-radius:14px;padding:14px;color:#111}
+.field input,.field textarea,.field select{border:none;background:transparent;outline:none;width:100%;font-size:16px;font-weight:700;font-family:Arial;color:#111}
 .field textarea{resize:none;min-height:60px}
 .field button{border:none;background:#111;color:#fff;padding:10px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .field button.yellow{background:#FFD600;color:#111}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.chip{flex:1;min-width:110px;background:#F5F5F5;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent}
+.chip{flex:1;min-width:110px;background:#F5F5F5;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent;color:#111}
 .chip.active{border-color:#00E676;background:#E8FFF1}
+.chip small{color:#111}
 .price-box{background:#FFF8D6;border:2px solid #FFD600;border-radius:14px;padding:14px;text-align:center}
-.price-box input{width:100%;text-align:center;font-size:34px;font-weight:900;border:none;background:transparent;outline:none}
+.price-box input{width:100%;text-align:center;font-size:34px;font-weight:900;border:none;background:transparent;outline:none;color:#111}
 .wallet{background:#FFD600;border-radius:18px;padding:16px;text-align:center}
 .wallet2{background:#00E676;border-radius:18px;padding:16px;text-align:center;color:#fff}
 .driver{background:#fff;border:1px solid #eee;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
@@ -39,7 +51,7 @@ body{background:#000}
 .neg .line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
 .spinner{width:44px;height:44px;border:4px solid #eee;border-top:4px solid #00E676;border-radius:50%;animation:spin 1s linear infinite;margin:12px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
-.center{text-align:center;padding:18px}
+.center{text-align:center;padding:18px;color:#fff}
 .box{background:#F9F9F9;border-radius:14px;padding:12px}
 .box-yellow{background:#FFF8D6;border:2px solid #FFD600;border-radius:14px;padding:12px}
 .box-grey{background:#F5F5F5;border:2px dashed #aaa;border-radius:14px;padding:14px;text-align:center}
@@ -52,12 +64,12 @@ body{background:#000}
 .photo-box.done img{display:block}
 .photo-btn{background:#111;color:#fff;border:none;padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:900;width:100%;margin-top:8px}
 .photo-btn.green{background:#00E676}
-.disclaimer{font-size:11px;color:#999;text-align:center;line-height:1.5}
+.disclaimer{font-size:11px;color:#bbb;text-align:center;line-height:1.5}
 .admin-btn{background:#fff;border:2px solid #00E676;color:#333;padding:10px;border-radius:12px;cursor:pointer;font-size:15px;font-weight:900;width:100%;text-align:center}
 .complaint-card{background:#fff;border:1px solid #eee;border-radius:16px;padding:14px;line-height:1.7}
 .logo-wrap{position:relative;width:fit-content;margin:14px auto 18px;display:block;text-align:center;direction:ltr}
 .logo-text{font-size:42px;font-weight:900;letter-spacing:1px;line-height:1;color:#00C853;direction:ltr}
-.logo-sub{position:absolute;right:0;bottom:-11px;font-size:7px;color:#000;font-weight:900;letter-spacing:1px;direction:ltr}
+.logo-sub{position:absolute;right:0;bottom:-11px;font-size:7px;color:#fff;font-weight:900;letter-spacing:1px;direction:ltr}
 .logo-m{cursor:pointer;display:inline-block;padding:0 4px}
 .terms-check{background:#E8FFF1;border:2px solid #00E676;border-radius:14px;padding:14px;display:flex;gap:10px;align-items:flex-start}
 .terms-check input{width:22px;height:22px;accent-color:#00C853;flex-shrink:0;margin-top:2px}
@@ -66,11 +78,11 @@ body{background:#000}
 .booking-choice button{flex:1;padding:13px;border-radius:12px;border:2px solid #ddd;background:#fff;font-weight:900;cursor:pointer;font-size:16px}
 .booking-choice button.active{background:#00E676;color:#fff;border-color:#00E676}
 .booking-later{display:none;background:#fff;border-radius:10px;padding:10px}
-.booking-later label{font-size:14px;font-weight:900;display:block;margin:6px 0 4px}
-.booking-later input{width:100%;padding:12px;border:2px solid #ddd;border-radius:10px;font-size:16px}
-.green-line-title{font-weight:900;text-align:center;font-size:18px;border-bottom:4px solid #00E676;padding-bottom:8px}
-.disclaimer-green{background:#E8FFF1;border:2px solid #00E676;border-radius:12px;padding:10px;text-align:center;font-weight:900;font-size:15px;line-height:1.6}
-.secret-box{background:#111;color:#fff;border-radius:16px;padding:16px;text-align:center}
+.booking-later label{font-size:14px;font-weight:900;display:block;margin:6px 0 4px;color:#111}
+.booking-later input{width:100%;padding:12px;border:2px solid #ddd;border-radius:10px;font-size:16px;color:#111}
+.green-line-title{font-weight:900;text-align:center;font-size:18px;border-bottom:4px solid #00E676;padding-bottom:8px;color:#fff}
+.disclaimer-green{background:#E8FFF1;border:2px solid #00E676;border-radius:12px;padding:10px;text-align:center;font-weight:900;font-size:15px;line-height:1.6;color:#111}
+.secret-box{background:#111;color:#fff;border-radius:16px;padding:16px;text-align:center;border:1px solid #333}
 .secret-box input{width:100%;padding:14px;border-radius:12px;border:none;text-align:center;font-size:26px;font-weight:900;letter-spacing:6px;margin:10px 0}
 .doc-img{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:6px}
 .reply-box{background:#E8FFF1;border:2px solid #00E676;border-radius:12px;padding:10px;margin-top:10px}
@@ -80,6 +92,8 @@ body{background:#000}
 .follow-box textarea{width:100%;padding:10px;border:2px solid #ddd;border-radius:10px;font-size:14px;min-height:80px;resize:none;font-family:Arial}
 .follow-msg{background:#FFF8D6;border:2px solid #FFD600;border-radius:10px;padding:10px;margin-top:8px}
 .admin-box-head{cursor:pointer;border:3px solid #eee;border-radius:14px;padding:14px}
+.white-text{color:#fff}
+.yellow-text{color:#FFD600}
 </style>
 </head>
 <body>
@@ -95,14 +109,14 @@ body{background:#000}
 <button class="admin-btn" onclick="event.stopPropagation();showPage('p-my-complaints')">📩 شكاياتي - غير انا كنشوفهم 🔒</button>
 <p style="font-size:12px;color:#666;text-align:center;margin-top:6px">كل واحد كيشوف غير شكاياتو و الرد ديالو<br>تا واحد ما كيشوف شكاية ديال الآخر</p>
 </div>
-<p style="font-size:11px;color:#999;text-align:center;line-height:1.6">هاذا التطبيق JMDRIVE MAROC منصة لتواصل<br>إنا التطبيق لا يتحمل المسؤولية<br>🔒 حماية التطبيق</p>
+<p style="font-size:11px;color:#bbb;text-align:center;line-height:1.6">هاذا التطبيق JMDRIVE MAROC منصة لتواصل<br>إنا التطبيق لا يتحمل المسؤولية<br>🔒 حماية التطبيق</p>
 <button class="btn btn-dark" onclick="showPage('p-terms')">📄 شروط الاستعمال</button>
 </div>
 </div>
 <div id="p-secret-code" class="page">
 <div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>🔐 بلاصة سرية</b></div></div>
 <div class="sheet" style="justify-content:center">
-<div class="secret-box"><div style="font-size:50px">🔐</div><h2>دخل الكود السري</h2><p style="font-size:13px;color:#ccc;margin-top:6px">غير مول التطبيق اللي عارفو</p><input id="secretCodeInput" type="number" placeholder="••••" inputmode="numeric"><p id="secretMsg" style="font-size:13px;color:#FFD600;min-height:18px"></p><button class="btn" onclick="checkSecretCode()">دخل ✅</button></div>
+<div class="secret-box"><div style="font-size:50px">🔐</div><h2 style="color:#fff">دخل الكود السري</h2><p style="font-size:13px;color:#ccc;margin-top:6px">غير مول التطبيق اللي عارفو</p><input id="secretCodeInput" type="number" placeholder="••••" inputmode="numeric"><p id="secretMsg" style="font-size:13px;color:#FFD600;min-height:18px"></p><button class="btn" onclick="checkSecretCode()">دخل ✅</button></div>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
 </div>
 </div>
@@ -111,11 +125,11 @@ body{background:#000}
 <div class="sheet">
 <div class="wallet"><b>👑 مرحبا بيك أ مول التطبيق<br>برك على أي صندوق باش يتحل - و برك عليه عاوتاني باش يتسد</b></div>
 <div class="box-yellow"><b>🔥 Firebase - الحالة</b><p id="firebaseStatus" style="font-size:13px;line-height:1.7;margin-top:6px">⏳ كنشوف واش Firebase خدام...</p><button class="btn btn-yellow" onclick="refreshFromFirebase()">🔄 جيب البيانات من Firebase دابا</button></div>
-<div class="admin-box-head" onclick="toggleAdmin('boxComplaints')" style="border-color:#FF3B30;background:#FFEBEE"><b style="font-size:18px">📩 صندوق الشكايات 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">جاوب عليهم حدا حدا - بريفي</p></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxComplaints')" style="border-color:#FF3B30;background:#FFEBEE;color:#111"><b style="font-size:18px;color:#111">📩 صندوق الشكايات 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">جاوب عليهم حدا حدا - بريفي</p></div>
 <div id="boxComplaints" style="display:none"><div class="box-yellow"><div id="adminAllComplaints"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearComplaints();renderAdminAll()">🗑️ مسح كاع الشكايات</button></div></div>
-<div class="admin-box-head" onclick="toggleAdmin('boxDrivers')" style="border-color:#00E676;background:#E8FFF1"><b style="font-size:18px">🚗 صندوق الشيفورا - <span id="adminDriversCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الشيفورا اللي تسجلو - تصاورهم و نمرهم</p></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxDrivers')" style="border-color:#00E676;background:#E8FFF1;color:#111"><b style="font-size:18px;color:#111">🚗 صندوق الشيفورا - <span id="adminDriversCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الشيفورا اللي تسجلو - تصاورهم و نمرهم</p></div>
 <div id="boxDrivers" style="display:none"><div class="box"><div id="adminAllDrivers" style="display:flex;flex-direction:column;gap:12px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllDrivers()">🗑️ مسح كاع الشيفورا</button></div></div>
-<div class="admin-box-head" onclick="toggleAdmin('boxClients')" style="border-color:#FFD600;background:#FFF8D6"><b style="font-size:18px">👨‍🦱 صندوق الكليان - <span id="adminClientsCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الكليان اللي قلبو على كورسة</p></div>
+<div class="admin-box-head" onclick="toggleAdmin('boxClients')" style="border-color:#FFD600;background:#FFF8D6;color:#111"><b style="font-size:18px;color:#111">👨‍🦱 صندوق الكليان - <span id="adminClientsCount">0</span> 👇 برك هنا باش يتحل</b><p style="font-size:13px;color:#666">الكليان اللي قلبو على كورسة</p></div>
 <div id="boxClients" style="display:none"><div class="box"><div id="adminAllClients" style="display:flex;flex-direction:column;gap:10px"></div><button class="btn btn-red" style="margin-top:8px" onclick="clearAllClients()">🗑️ مسح كاع الكليان</button></div></div>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
 </div>
@@ -125,7 +139,7 @@ body{background:#000}
 <div class="sheet">
 <div class="box-yellow"><b>🔒 هادو غير شكاياتك انت بوحدك</b><p style="font-size:13px;margin-top:6px">تا واحد ما كيشوفهم من غيرك و من غير مول التطبيق<br>ملي يجاوبك مول التطبيق - غادي يبان ليك الرد هنا - بريفي<br><b>برك على الشكاية ديالك باش تصيفط مساج آخر - بلا شكاية جديدة</b></p></div>
 <button class="btn btn-yellow" onclick="refreshMyComplaints()">🔄 جيب الرد الجديد - برك هنا باش يبان ليك الرد</button>
-<p id="myCompMsg" style="font-size:13px;color:#00C853;text-align:center;min-height:18px"></p>
+<p id="myCompMsg" style="font-size:13px;color:#00E676;text-align:center;min-height:18px"></p>
 <div id="myComplaintsList" style="display:flex;flex-direction:column;gap:12px"></div>
 <button class="btn" onclick="showPage('p-complaint')">📩 صيفط شكاية جديدة</button>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
@@ -134,7 +148,7 @@ body{background:#000}
 <div id="p-terms" class="page">
 <div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>شروط الاستعمال 📄</b></div></div>
 <div class="sheet">
-<p style="font-size:12px;color:#999;text-align:center">آخر تحديث: 14 نونبر 2026<br>باستعمالك التطبيق - كتكون وافقتي على هاد الشروط كاملين</p>
+<p style="font-size:12px;color:#bbb;text-align:center">آخر تحديث: 14 نونبر 2026<br>باستعمالك التطبيق - كتكون وافقتي على هاد الشروط كاملين</p>
 <div class="box-yellow"><b>🔒 حماية التطبيق</b><p style="margin-top:6px;font-size:14px;line-height:1.8">هاد التطبيق محمي بشروط الاستعمال - أي واحد كيستعملو - كيكون وافق عليها</p></div>
 <div class="box-yellow"><b>1 - شنو هو JMDRIVE MAROC ؟</b><p style="margin-top:6px;font-size:14px;line-height:1.8">هاذا التطبيق JMDRIVE MAROC منصة لتواصل<br>إنا التطبيق لا يتحمل المسؤولية<br>JMDRIVE MAROC ماشي شركة نقل و ماشي طاكسي<br>JMDRIVE MAROC غير كيوصل الكليان بالشيفور - ما كيتدخلش بيناتهم</p></div>
 <div class="box"><b>2 - شكون المسؤول ؟</b><p style="font-size:14px;line-height:1.8;margin-top:6px">• الكليان و الشيفور هما اللي مسؤولين على الاتفاق بيناتهم - الثمن - الطريق - الخلاص<br>• التطبيق غير كيوصلهم ببعضياتهم - ما كيتدخلش فالاتفاق ديالهم<br>• التطبيق ما كيتحملش المسؤولية ديال أي حادث - تأخير - مشكل بين الكليان و الشيفور</p></div>
@@ -162,9 +176,9 @@ body{background:#000}
 <div class="sheet">
 <div class="field"><span>📍</span><input id="from" placeholder="منين - فين كاين دابا ؟"><button id="gpsBtn" onclick="getGPS('from')">📍 GPS</button></div>
 <div class="field"><span>🎯</span><input id="to" placeholder="لين - فين بغيتي تمشي ؟"><button class="yellow" onclick="openRealMap()">خريطة 🗺️</button></div>
-<p id="gpsMsg1" style="font-size:13px;color:green;min-height:18px"></p>
+<p id="gpsMsg1" style="font-size:13px;color:#00E676;min-height:18px"></p>
 <div class="booking-box">
-<p style="font-weight:900;text-align:center;font-size:17px">🕐 فقاش بغيتي ؟</p>
+<p style="font-weight:900;text-align:center;font-size:17px;color:#111">🕐 فقاش بغيتي ؟</p>
 <div class="booking-choice" style="margin-top:10px">
 <button id="btnNow" class="active" onclick="setBooking('now')">🚀 دابا</button>
 <button id="btnLater" onclick="setBooking('later')">📅 من بعد</button>
@@ -174,9 +188,9 @@ body{background:#000}
 <label>⏰ التوقيت :</label><input type="time" id="bookTime" onchange="updateBookingSummary()">
 <p id="bookingSummary" style="font-size:13px;color:#00C853;text-align:center;margin-top:8px;font-weight:900">ختار التاريخ و التوقيت اللي بغيتي</p>
 </div>
-<p id="nowText" style="font-size:13px;text-align:center">غادي نقلبو ليك على شيفور دابا - حالا</p>
+<p id="nowText" style="font-size:13px;text-align:center;color:#111">غادي نقلبو ليك على شيفور دابا - حالا</p>
 </div>
-<p style="font-weight:900;text-align:center;font-size:17px">شحال من شخص ؟ 👥</p>
+<p style="font-weight:900;text-align:center;font-size:17px;color:#fff">شحال من شخص ؟ 👥</p>
 <div class="row">
 <div class="chip active" id="pc1" onclick="setPersons(1)" style="padding:14px"><b style="font-size:32px">👤</b><br><small>1 شخص</small></div>
 <div class="chip" id="pc2" onclick="setPersons(2)" style="padding:14px"><b style="font-size:32px">👥</b><br><small>2 أشخاص</small></div>
@@ -189,7 +203,7 @@ body{background:#000}
 <div class="chip" id="cc2" onclick="setV('دراجة نارية')" style="padding:12px"><b style="font-size:30px">🏍️</b><br><small>دراجة نارية</small></div>
 <div class="chip" id="ccTri" onclick="setV('دراجة ثلاث عجلات')" style="padding:12px"><b style="font-size:30px">🛺</b><br><small>دراجة ثلاث عجلات</small></div>
 </div>
-<div class="price-box"><span style="font-size:14px;font-weight:900">💰 شحال باغي تمشي ؟ حدد الثمن اللي بغيتي</span><input id="price" type="number" placeholder="50"><span style="font-size:13px;color:#666">درهم / DH</span></div>
+<div class="price-box"><span style="font-size:14px;font-weight:900;color:#111">💰 شحال باغي تمشي ؟ حدد الثمن اللي بغيتي</span><input id="price" type="number" placeholder="50"><span style="font-size:13px;color:#666">درهم / DH</span></div>
 <div class="terms-check"><input type="checkbox" id="clientTerms"><label for="clientTerms" style="font-size:13px;line-height:1.6">✅ قريت و وافقت على <b onclick="showPage('p-terms')" style="color:#00C853;text-decoration:underline;cursor:pointer">شروط الاستعمال</b> - التطبيق غير منصة لتواصل و ما كيتحملش المسؤولية</label></div>
 <button class="btn" onclick="findDrivers()">موافق ✅ - قلب ليا على شيفور</button>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
@@ -199,9 +213,9 @@ body{background:#000}
 <div class="topbar"><button class="back" onclick="showPage('p-client')">⬅</button><div><b>ختار من الخريطة 🗺️</b></div></div>
 <div id="realMap"></div>
 <div class="sheet">
-<p style="text-align:center;font-weight:900">👆 ورّك فأي بلاصة فالخريطة فين بغيتي تمشي</p>
+<p style="text-align:center;font-weight:900;color:#fff">👆 ورّك فأي بلاصة فالخريطة فين بغيتي تمشي</p>
 <div class="picked-box" id="pickedBox" style="display:none"><b>📍 البلاصة اللي ختاريتي:</b><br><span id="pickedName" style="font-size:15px">...</span><br><span id="pickedCoords" style="font-size:12px;color:#666"></span></div>
-<p id="mapMsg" style="font-size:13px;color:#666;text-align:center">تسنى الخريطة تطلع...</p>
+<p id="mapMsg" style="font-size:13px;color:#bbb;text-align:center">تسنى الخريطة تطلع...</p>
 <button class="btn" onclick="openMyLocationOnMap()">📍 وريني فين كاين دابا</button>
 <button class="btn btn-yellow" onclick="confirmPick()">✅ أكد هاد البلاصة</button>
 <button class="btn btn-dark" onclick="showPage('p-client')">⬅ رجع بلا ما تختار</button>
@@ -210,8 +224,8 @@ body{background:#000}
 <div id="p-drivers" class="page">
 <div class="topbar"><button class="back" onclick="stopSearch();showPage('p-client')">⬅</button><div><b>كنقلبو ليك على شيفور...</b></div></div>
 <div class="sheet">
-<div style="background:#E8FFF1;border-radius:14px;padding:12px"><b>📍 من: <span id="sFrom"></span></b><br><b>🎯 لين: <span id="sTo"></span></b><br><b>🕐 فقاش: <span id="sWhen">دابا</span></b><br><b>👥 شحال من شخص: <span id="sPersons">1</span></b><br><b>💰 الثمن: <span id="sPrice"></span> درهم</b><br><b>🚗 السيارة: <span id="sVehicle">السيارة</span></b></div>
-<div class="center" id="searchBox"><div class="spinner"></div><h3>جاري البحث... 🔍</h3><p style="color:#666">كنقلبو ليك غير على شيفورا حقيقيين...</p><p id="waitingCount" style="font-size:13px;color:#999;margin-top:8px">شيفورا أونلاين دابا: 0</p><button class="btn btn-dark" style="margin-top:12px" onclick="stopSearch();showPage('p-client')">إلغاء ❌</button></div>
+<div style="background:#E8FFF1;border-radius:14px;padding:12px;color:#111"><b>📍 من: <span id="sFrom"></span></b><br><b>🎯 لين: <span id="sTo"></span></b><br><b>🕐 فقاش: <span id="sWhen">دابا</span></b><br><b>👥 شحال من شخص: <span id="sPersons">1</span></b><br><b>💰 الثمن: <span id="sPrice"></span> درهم</b><br><b>🚗 السيارة: <span id="sVehicle">السيارة</span></b></div>
+<div class="center" id="searchBox"><div class="spinner"></div><h3 style="color:#fff">جاري البحث... 🔍</h3><p style="color:#bbb">كنقلبو ليك غير على شيفورا حقيقيين...</p><p id="waitingCount" style="font-size:13px;color:#999;margin-top:8px">شيفورا أونلاين دابا: 0</p><button class="btn btn-dark" style="margin-top:12px" onclick="stopSearch();showPage('p-client')">إلغاء ❌</button></div>
 <div id="driversList" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 </div>
@@ -221,7 +235,7 @@ body{background:#000}
 <div class="driver"><img id="negoImg" src="https://i.pravatar.cc/100?img=12"><div style="flex:1"><b id="negoName">شيفور حقيقي</b><p style="font-size:13px;color:#666">🟢 أونلاين دابا • حقيقي ✅</p><p id="negoCarInfo" style="font-size:12px;color:#666"></p></div></div>
 <div class="neg"><div class="line"><span>💰 الثمن ديالك:</span><b id="negoMy">50 درهم</b></div><div class="line"><span>💰 الثمن ديال الشيفور:</span><b id="negoHis" style="color:#FF6D00">--- تسنى الشيفور يقترح ---</b></div><div class="line"><span>🤝 المتافق عليه:</span><b id="negoFinal" style="color:#00C853">---</b></div></div>
 <div class="field"><input id="newPrice" type="number" placeholder="قترح ثمن جديد"><button class="yellow" onclick="propose()">صيفط 💬</button></div>
-<p id="negoMsg" style="font-size:13px;color:#666;text-align:center">صيفطنا الطلب للشيفور الحقيقي...</p>
+<p id="negoMsg" style="font-size:13px;color:#bbb;text-align:center">صيفطنا الطلب للشيفور الحقيقي...</p>
 <button class="btn" id="acceptBtn" style="display:none" onclick="acceptPrice()">✅ وافق - صافي تافقنا، أجي عندي</button>
 <button class="btn btn-dark" onclick="showPage('p-drivers')">⬅ رجع</button>
 </div>
@@ -229,7 +243,7 @@ body{background:#000}
 <div id="p-map" class="page">
 <div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>الشيفور جاي 🚗💨</b></div></div>
 <div id="mapRide">🚗</div>
-<div class="sheet"><b style="text-align:center">🟢 الشيفور الحقيقي غادي فالطريق...<br>الثمن: <span id="finalPriceShow">50</span> درهم</b><button class="btn" onclick="showPage('p-pay')">✅ وصلت - خلص دابا 💰</button></div>
+<div class="sheet"><b style="text-align:center;color:#fff">🟢 الشيفور الحقيقي غادي فالطريق...<br>الثمن: <span id="finalPriceShow">50</span> درهم</b><button class="btn" onclick="showPage('p-pay')">✅ وصلت - خلص دابا 💰</button></div>
 </div>
 <div id="p-pay" class="page">
 <div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><div><b>الخلاص 💰</b></div></div>
@@ -244,8 +258,8 @@ body{background:#000}
 <div class="topbar"><div><b>ساليت ✅</b></div></div>
 <div class="sheet" style="text-align:center;justify-content:center">
 <div style="font-size:80px">✅🎉</div>
-<h2>شكرا! ساليت الكورسة!</h2>
-<p style="color:#666;margin-top:10px">الثمن: <b><span id="donePrice">50</span> درهم</b></p>
+<h2 style="color:#fff">شكرا! ساليت الكورسة!</h2>
+<p style="color:#bbb;margin-top:10px">الثمن: <b style="color:#fff"><span id="donePrice">50</span> درهم</b></p>
 <button class="btn" onclick="showPage('p-home')">🏠 رجع للدار</button>
 </div>
 </div>
@@ -254,32 +268,32 @@ body{background:#000}
 <div class="sheet">
 <div class="box-yellow"><b>🔒 حماية التطبيق</b><p style="font-size:13px;line-height:1.7;margin-top:6px">هاد التطبيق محمي - الشيفور كيدخل التصاور غير للتحقق - و كيتمسحو أوتوماتيك</p></div>
 <div class="box-yellow"><b>🔒 التصاور للتحقق فقط - كيتمسحو أوتوماتيك</b><p style="font-size:13px;line-height:1.7;margin-top:6px">دخل تصاور الوثائق باش نتأكدو منك - و ملي تسجل - كيتمسحو أوتوماتيك - ما كيتخزنوش عندنا<br><b>الكليان غادي يشوف غير: تصويرتك - سميتك - و شنو الموديل اللي غادي تمشي به</b></p></div>
-<p style="font-weight:900">1 - السمية الكاملة الحقيقية 👤</p>
+<p style="font-weight:900;color:#fff">1 - السمية الكاملة الحقيقية 👤</p>
 <div class="field"><span>👤</span><input id="dName" oninput="checkMatch()" placeholder="السمية الكاملة - الحقيقية - مثلا: محمد العلوي"></div>
-<p style="font-weight:900">2 - النمرة ديال التيليفون 📞</p>
+<p style="font-weight:900;color:#fff">2 - النمرة ديال التيليفون 📞</p>
 <div class="field"><span>📞</span><input id="dPhone" oninput="checkMatch()" placeholder="النمرة - 06 XX XX XX XX"></div>
-<p id="phoneMatch" style="font-size:12px;text-align:center;min-height:16px"></p>
-<p style="font-weight:900" id="labelType3">3 - نوع السيارة 🚗</p>
+<p id="phoneMatch" style="font-size:12px;text-align:center;min-height:16px;color:#FFD600"></p>
+<p style="font-weight:900;color:#fff" id="labelType3">3 - نوع السيارة 🚗</p>
 <div class="field"><span id="iconType3">🚗</span><input id="dCar" placeholder="مثلا: Dacia Logan"></div>
-<p style="font-size:12px;color:#666;text-align:center">⚠️ هاد الموديل هو اللي غادي يشوفو الكليان - كتبو صحيح</p>
-<p style="font-weight:900">4 - التصويرة ديالك 📸</p>
+<p style="font-size:12px;color:#FFD600;text-align:center">⚠️ هاد الموديل هو اللي غادي يشوفو الكليان - كتبو صحيح</p>
+<p style="font-weight:900;color:#fff">4 - التصويرة ديالك 📸</p>
 <div class="photo-box" id="boxSelf"><div style="font-size:40px">🧑‍🦱</div><b>التصويرة ديالك</b><p style="font-size:13px;color:#666">صور وجهك واضح - باش الكليان يعرفك<br>✅ هادي هي اللي كتبقى عند الكليان</p><img id="imgSelf"><input type="file" id="fileSelf" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgSelf','boxSelf','btnSelf')"><button class="photo-btn" id="btnSelf" onclick="document.getElementById('fileSelf').click()">📸 صور راسك - حط تصويرتك</button></div>
-<p style="font-weight:900">5 - صور البطاقة / لاكارط من القدام 🪪</p>
+<p style="font-weight:900;color:#fff">5 - صور البطاقة / لاكارط من القدام 🪪</p>
 <div class="photo-box" id="boxIdFront"><div style="font-size:40px">🪪</div><b>البطاقة من القدام</b><p style="font-size:13px;color:#666">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgIdFront"><input type="file" id="fileIdFront" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgIdFront','boxIdFront','btnIdFront')"><button class="photo-btn" id="btnIdFront" onclick="document.getElementById('fileIdFront').click()">📸 صور البطاقة من القدام</button></div>
-<p style="font-weight:900">6 - صور البطاقة / لاكارط من اللور 🪪</p>
+<p style="font-weight:900;color:#fff">6 - صور البطاقة / لاكارط من اللور 🪪</p>
 <div class="photo-box" id="boxIdBack"><div style="font-size:40px">🪪</div><b>البطاقة من اللور</b><p style="font-size:13px;color:#666">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgIdBack"><input type="file" id="fileIdBack" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgIdBack','boxIdBack','btnIdBack')"><button class="photo-btn" id="btnIdBack" onclick="document.getElementById('fileIdBack').click()">📸 صور البطاقة من اللور</button></div>
-<p style="font-weight:900" id="labelType7">7 - صور السيارة من القدام 🚗</p>
+<p style="font-weight:900;color:#fff" id="labelType7">7 - صور السيارة من القدام 🚗</p>
 <div class="photo-box" id="boxCarFrontPlate"><div style="font-size:40px" id="iconType7">🚗</div><b id="labelType7b">السيارة من القدام</b><p style="font-size:13px;color:#666" id="descType7">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgCarFrontPlate"><input type="file" id="fileCarFrontPlate" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgCarFrontPlate','boxCarFrontPlate','btnCarFrontPlate')"><button class="photo-btn" id="btnCarFrontPlate" onclick="document.getElementById('fileCarFrontPlate').click()">📸 صور من القدام</button></div>
-<p style="font-weight:900" id="labelPermisFront">8 - صور بيرمي من القدام 🪪</p>
+<p style="font-weight:900;color:#fff" id="labelPermisFront">8 - صور بيرمي من القدام 🪪</p>
 <div class="photo-box" id="boxPermisFront"><div style="font-size:40px">🪪</div><b>بيرمي من القدام</b><p style="font-size:13px;color:#666">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgPermisFront"><input type="file" id="filePermisFront" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgPermisFront','boxPermisFront','btnPermisFront')"><button class="photo-btn" id="btnPermisFront" onclick="document.getElementById('filePermisFront').click()">📸 صور بيرمي من القدام</button></div>
-<p style="font-weight:900" id="labelPermisBack">9 - صور بيرمي من اللور 🪪</p>
+<p style="font-weight:900;color:#fff" id="labelPermisBack">9 - صور بيرمي من اللور 🪪</p>
 <div class="photo-box" id="boxPermisBack"><div style="font-size:40px">🪪</div><b>بيرمي من اللور</b><p style="font-size:13px;color:#666">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgPermisBack"><input type="file" id="filePermisBack" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgPermisBack','boxPermisBack','btnPermisBack')"><button class="photo-btn" id="btnPermisBack" onclick="document.getElementById('filePermisBack').click()">📸 صور بيرمي من اللور</button></div>
-<p style="font-weight:900" id="labelType8">10 - صور كارت كريز 📄</p>
+<p style="font-weight:900;color:#fff" id="labelType8">10 - صور كارت كريز 📄</p>
 <div class="photo-box" id="boxCarteGrise"><div style="font-size:40px">📄</div><b id="labelType8b">كارت كريز ديال السيارة</b><p style="font-size:13px;color:#666" id="descType8">للتحقق فقط - كتمسح أوتوماتيك</p><img id="imgCarteGrise"><input type="file" id="fileCarteGrise" accept="image/*" style="display:none" onchange="previewPhoto(this,'imgCarteGrise','boxCarteGrise','btnCarteGrise')"><button class="photo-btn" id="btnCarteGrise" onclick="document.getElementById('fileCarteGrise').click()">📸 صور كارت كريز</button></div>
 <div class="box-grey"><b>🏦 بلاصة الخلاص ديال الشركة - خاوية دابا</b><p style="font-size:13px;color:#666;margin-top:8px;line-height:1.7">هنا فين غادي نلصقو رابط الخلاص ديال الشركة ملي نجيبوه<br>الشيفور ما غاديش يخلص دابا - غير كيتسجل</p><p style="font-size:12px;color:#999;margin-top:6px">COMPANY_RIB = "" <br> COMPANY_PAYMENT_LINK = ""</p><button class="btn btn-grey" onclick="payViaCompany()">🔒 الخلاص عبر الشركة - مازال ما واجدش</button></div>
 <div class="box-yellow"><b>💰 بلاصة الخلاص بـ كاش بليس - Cash Plus</b><p style="font-size:13px;color:#666;margin-top:8px;line-height:1.7">هنا غادي نحطو نمرة كاش بليس ديال الشركة</p><button class="btn btn-yellow" onclick="payViaCashPlus()">💰 خلص عبر كاش بليس</button><p style="font-size:12px;color:#999;margin-top:6px">CASHPLUS_NUMBER = "" - بلاصة خاوية</p></div>
 <div class="terms-check"><input type="checkbox" id="driverTerms"><label for="driverTerms" style="font-size:14px;line-height:1.7">✅ قريت و وافقت على <b onclick="showPage('p-terms')" style="color:#00C853;text-decoration:underline;cursor:pointer">شروط الاستعمال</b><br>• التطبيق غير منصة لتواصل - ما كيتحملش المسؤولية<br>• تصاور الوثائق للتحقق فقط و كيتمسحو أوتوماتيك</label></div>
-<p id="driverError" style="font-size:13px;color:red;text-align:center"></p>
+<p id="driverError" style="font-size:13px;color:#FF6B6B;text-align:center"></p>
 <button class="btn" onclick="registerDriver()">تسجل ✅ - دخل للخدمة ديريكت</button>
 <p class="disclaimer">هاد التطبيق غير منصة للتواصل - JMDRIVE MAROC ماشي شركة نقل<br>تصاور الوثائق للتحقق فقط و كيتمسحو أوتوماتيك</p>
 <button class="btn btn-dark" onclick="showPage('p-home')">⬅ رجع للدار</button>
@@ -289,8 +303,8 @@ body{background:#000}
 <div class="topbar"><div><b>تسجلتي ✅</b></div></div>
 <div class="sheet" style="text-align:center;justify-content:center">
 <div style="font-size:80px">✅🎉</div>
-<h2>صافي تسجلتي!</h2>
-<p style="color:#666;margin-top:10px;line-height:1.8">مرحبا بيك <b><span id="successName">شيفور</span></b><br><br><b>✅ دابا غادي تطلع ليك الطلبات ديال الكليان اللي خاصهم كورسة!</b><br><br><span style="font-size:13px;color:#00C853">✅ تصاور الوثائق تمسحو أوتوماتيك - ما بقاوش مخزنين<br>✅ وافقتي على شروط الاستعمال - الموافقة مسجلة</span></p>
+<h2 style="color:#fff">صافي تسجلتي!</h2>
+<p style="color:#bbb;margin-top:10px;line-height:1.8">مرحبا بيك <b style="color:#fff"><span id="successName">شيفور</span></b><br><br><b style="color:#fff">✅ دابا غادي تطلع ليك الطلبات ديال الكليان اللي خاصهم كورسة!</b><br><br><span style="font-size:13px;color:#00E676">✅ تصاور الوثائق تمسحو أوتوماتيك - ما بقاوش مخزنين<br>✅ وافقتي على شروط الاستعمال - الموافقة مسجلة</span></p>
 <button class="btn" onclick="afterPaySuccess()">🚗 شوف الكليان اللي خاصهم كورسة 📩</button>
 </div>
 </div>
@@ -418,10 +432,10 @@ function sendComplaint(){let n=document.getElementById('compName').value.trim();
 function setV(v){vehicle=v;['cc1','cc2','ccTri'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('active');});if(v=='السيارة')document.getElementById('cc1').classList.add('active');if(v=='دراجة نارية')document.getElementById('cc2').classList.add('active');if(v=='دراجة ثلاث عجلات')document.getElementById('ccTri').classList.add('active');}
 function setPersons(n){persons=n;['pc1','pc2','pc3'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById('pc'+n).classList.add('active');}
 function previewPhoto(input,imgId,boxId,btnId){let file=input.files[0];if(!file)return;let reader=new FileReader();reader.onload=function(e){document.getElementById(imgId).src=e.target.result;document.getElementById(boxId).classList.add('done');document.getElementById(btnId).textContent='✅ صافي - تبدل التصويرة';document.getElementById(btnId).classList.add('green');if(imgId=='imgSelf')driverPhotos.self=e.target.result;if(imgId=='imgCarFrontPlate')driverPhotos.carFrontPlate=e.target.result;if(imgId=='imgIdFront')driverPhotos.idFront=e.target.result;if(imgId=='imgIdBack')driverPhotos.idBack=e.target.result;if(imgId=='imgCarteGrise')driverPhotos.carteGrise=e.target.result;if(imgId=='imgPermisFront')driverPhotos.permisFront=e.target.result;if(imgId=='imgPermisBack')driverPhotos.permisBack=e.target.result;};reader.readAsDataURL(file);}
-function checkMatch(){let phone=document.getElementById('dPhone').value.replace(/[\s-]/g,'');let pEl=document.getElementById('phoneMatch');if(phone){if(/^0[567]\d{8}$/.test(phone)){pEl.textContent='✅ النمرة صحيحة';pEl.style.color='green';}else{pEl.textContent='❌ النمرة خاصها تبدا بـ 06 / 07 و تكون 10 أرقام';pEl.style.color='red';}}else pEl.textContent='';}
+function checkMatch(){let phone=document.getElementById('dPhone').value.replace(/[\s-]/g,'');let pEl=document.getElementById('phoneMatch');if(phone){if(/^0[567]\d{8}$/.test(phone)){pEl.textContent='✅ النمرة صحيحة';pEl.style.color='#00E676';}else{pEl.textContent='❌ النمرة خاصها تبدا بـ 06 / 07 و تكون 10 أرقام';pEl.style.color='#FF6B6B';}}else pEl.textContent='';}
 function payViaCompany(){if(!COMPANY_PAYMENT_LINK){return alert('🔒 الخلاص عبر الشركة مازال ما واجدش - حنا غير كنوجدو السيستيم دابا');}window.open(COMPANY_PAYMENT_LINK,'_blank');}
 function payViaCashPlus(){if(!CASHPLUS_NUMBER){return alert('💰 الخلاص عبر كاش بليس مازال ما واجدش - حنا غير كنوجدو السيستيم دابا');}alert('💰 نمرة كاش بليس ديال الشركة : '+CASHPLUS_NUMBER+'\nصيفط ليها '+myPrice+' درهم - و صافي');}
-function getGPS(fieldId){let btn=document.getElementById('gpsBtn');let msg=document.getElementById('gpsMsg1');let input=document.getElementById(fieldId);if(!navigator.geolocation){msg.style.color='red';msg.textContent='❌ التيليفون ما كيدعمش GPS';return alert('❌ ما كيدعمش GPS');}btn.disabled=true;btn.textContent='⏳ كنقلب...';msg.style.color='#FF6D00';msg.textContent='📍 كنحدد الموقع ديالك بزربة... شعل GPS عافاك';navigator.geolocation.getCurrentPosition(async function(pos){myLat=pos.coords.latitude;myLon=pos.coords.longitude;let placeName='الموقع ديالي 📍';try{let res=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+myLat+'&lon='+myLon+'&accept-language=ar&zoom=16');let data=await res.json();if(data&&data.display_name){let parts=data.display_name.split(',');placeName=parts.slice(0,2).join(',').trim();}}catch(e){placeName='الموقع ديالي - '+myLat.toFixed(5)+', '+myLon.toFixed(5);}input.value=placeName;localStorage.setItem('injarive_my_lat',myLat);localStorage.setItem('injarive_my_lon',myLon);localStorage.setItem('injarive_my_place',placeName);msg.style.color='green';msg.textContent='✅ تم تحديد موقعك بزربة! '+placeName;btn.disabled=false;btn.textContent='📍 GPS';},function(err){btn.disabled=false;btn.textContent='📍 GPS';msg.style.color='red';if(err.code==1){msg.textContent='❌ عافاك عطي الإذن لـ GPS - برك على Allow';alert('❌ عطي الإذن - برك على Allow');}else if(err.code==2){msg.textContent='❌ ما لقيناش الموقع - شعل GPS و الإنترنت';}else{msg.textContent='⏳ تعطل شوية - عاود برك على GPS';}},{enableHighAccuracy:true,timeout:8000,maximumAge:10000});}
+function getGPS(fieldId){let btn=document.getElementById('gpsBtn');let msg=document.getElementById('gpsMsg1');let input=document.getElementById(fieldId);if(!navigator.geolocation){msg.style.color='#FF6B6B';msg.textContent='❌ التيليفون ما كيدعمش GPS';return alert('❌ ما كيدعمش GPS');}btn.disabled=true;btn.textContent='⏳ كنقلب...';msg.style.color='#FFD600';msg.textContent='📍 كنحدد الموقع ديالك بزربة... شعل GPS عافاك';navigator.geolocation.getCurrentPosition(async function(pos){myLat=pos.coords.latitude;myLon=pos.coords.longitude;let placeName='الموقع ديالي 📍';try{let res=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+myLat+'&lon='+myLon+'&accept-language=ar&zoom=16');let data=await res.json();if(data&&data.display_name){let parts=data.display_name.split(',');placeName=parts.slice(0,2).join(',').trim();}}catch(e){placeName='الموقع ديالي - '+myLat.toFixed(5)+', '+myLon.toFixed(5);}input.value=placeName;localStorage.setItem('injarive_my_lat',myLat);localStorage.setItem('injarive_my_lon',myLon);localStorage.setItem('injarive_my_place',placeName);msg.style.color='#00E676';msg.textContent='✅ تم تحديد موقعك بزربة! '+placeName;btn.disabled=false;btn.textContent='📍 GPS';},function(err){btn.disabled=false;btn.textContent='📍 GPS';msg.style.color='#FF6B6B';if(err.code==1){msg.textContent='❌ عافاك عطي الإذن لـ GPS - برك على Allow';alert('❌ عطي الإذن - برك على Allow');}else if(err.code==2){msg.textContent='❌ ما لقيناش الموقع - شعل GPS و الإنترنت';}else{msg.textContent='⏳ تعطل شوية - عاود برك على GPS';}},{enableHighAccuracy:true,timeout:8000,maximumAge:10000});}
 function openRealMap(){showPage('p-map-pick');}
 function initRealMap(){let startLat=myLat||parseFloat(localStorage.getItem('injarive_my_lat')||'34.0331');let startLon=myLon||parseFloat(localStorage.getItem('injarive_my_lon')||'-5.0');if(!realMap){realMap=L.map('realMap').setView([startLat,startLon],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(realMap);realMap.on('click',async function(e){pickedLat=e.latlng.lat;pickedLon=e.latlng.lng;if(realMarker)realMap.removeLayer(realMarker);realMarker=L.marker([pickedLat,pickedLon]).addTo(realMap).bindPopup('📍 هنا بغيتي تمشي؟').openPopup();document.getElementById('mapMsg').textContent='⏳ كنقلب على سمية هاد البلاصة...';document.getElementById('pickedBox').style.display='block';document.getElementById('pickedName').textContent='...';document.getElementById('pickedCoords').textContent=pickedLat.toFixed(5)+', '+pickedLon.toFixed(5);try{let res=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+pickedLat+'&lon='+pickedLon+'&accept-language=ar&zoom=16');let data=await res.json();if(data&&data.display_name){let parts=data.display_name.split(',');pickedPlace=parts.slice(0,3).join(',').trim();}else pickedPlace='المكان المختار 📍';}catch(e){pickedPlace='المكان المختار - '+pickedLat.toFixed(5)+', '+pickedLon.toFixed(5);}document.getElementById('pickedName').textContent=pickedPlace;document.getElementById('mapMsg').textContent='✅ صافي! برك على أكد هاد البلاصة';});}else{realMap.invalidateSize();realMap.setView([startLat,startLon],13);}if(myLat&&myLon){if(myMarker)realMap.removeLayer(myMarker);myMarker=L.circleMarker([myLat,myLon],{color:'#00E676',radius:10,fillColor:'#00E676',fillOpacity:0.8}).addTo(realMap).bindPopup('📍 أنت هنا');}document.getElementById('mapMsg').textContent='✅ الخريطة الحقيقية واجدة - ورّك فأي بلاصة بغيتي';}
 function openMyLocationOnMap(){if(!navigator.geolocation)return alert('❌ ما كيدعمش GPS');document.getElementById('mapMsg').textContent='📍 كنحدد فين كاين دابا...';navigator.geolocation.getCurrentPosition(function(pos){myLat=pos.coords.latitude;myLon=pos.coords.longitude;if(realMap){realMap.setView([myLat,myLon],15);if(myMarker)realMap.removeLayer(myMarker);myMarker=L.circleMarker([myLat,myLon],{color:'#00E676',radius:10,fillColor:'#00E676',fillOpacity:0.8}).addTo(realMap).bindPopup('📍 أنت هنا').openPopup();}document.getElementById('mapMsg').textContent='✅ هانتا هنا فالخريطة - دابا ورّك فين بغيتي تمشي';},function(){alert('❌ شعل GPS عافاك');});}
