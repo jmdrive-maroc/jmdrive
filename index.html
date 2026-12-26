@@ -18,8 +18,7 @@
 
 <div id="p-drivers" class="page"><div class="topbar"><button class="back" onclick="showPage('p-client')">⬅</button><b>كنقلبو ليك...</b></div><div class="sheet"><div class="box-y"><b>📍 من: <span id="sFrom"></span></b><br><b>🎯 لين: <span id="sTo"></span></b><br><b>💰 <span id="sPrice"></span> درهم - 👥 <span id="sPersons">1</span> - <span id="sVehicle">السيارة</span></b></div><div id="clientProposalBox"></div><div id="searchBox" style="text-align:center"><div style="font-size:40px">🔍</div><h3>جاري البحث...</h3><p id="waitingCount">شيفورا أونلاين دابا: 0</p></div><div id="driversList" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
 
-<!-- المفاوضة عند الكليان - تاريخ الاقتراحات + بلاصة يجاوب -->
-<div id="p-nego" class="page"><div class="topbar"><button class="back" onclick="showPage('p-drivers')">⬅</button><b>عزل الشيفور 🤝</b></div><div class="sheet"><div class="driver"><img id="negoImg" src="https://i.pravatar.cc/100?img=12"><div><b id="negoName">شيفور</b><p id="negoCarInfo"></p></div></div><div class="neg"><div class="line"><span>💰 الثمن ديالك:</span><b id="negoMy">50 درهم</b></div><div class="line"><span>💰 الثمن ديال الشيفور:</span><b id="negoHis" style="color:#FF6D00">--- تسنى ---</b></div><div class="line"><span>🤝 المتافق عليه:</span><b id="negoFinal" style="color:#00C853">---</b></div></div><div class="box"><b>💬 المفاوضة - اقترح و جاوب :</b><div id="negoHistory"><p style="color:#999">مازال حتى اقتراح - كتب الثمن اللي بغيتي و صيفطو</p></div><div class="offer-row"><input id="newPrice" type="number" placeholder="شحال بغيتي تمشي ؟"><button onclick="propose()">صيفط 💬</button></div></div><button class="accept" id="acceptBtn" onclick="acceptPrice()">✅ قبلت هاد الاقتراح ديال الثمن</button><p id="negoMsg" style="text-align:center;color:#666">صيفطنا الطلب للشيفور...</p></div></div>
+<div id="p-nego" class="page"><div class="topbar"><button class="back" onclick="showPage('p-drivers')">⬅</button><b>عزل الشيفور 🤝</b></div><div class="sheet"><div class="driver"><img id="negoImg" src="https://i.pravatar.cc/100?img=12"><div><b id="negoName">شيفور</b><p id="negoCarInfo"></p></div></div><div class="neg"><div class="line"><span>💰 الثمن ديالك:</span><b id="negoMy">50 درهم</b></div><div class="line"><span>💰 الثمن ديال الشيفور:</span><b id="negoHis" style="color:#FF6D00">--- تسنى ---</b></div><div class="line"><span>🤝 المتافق عليه:</span><b id="negoFinal" style="color:#00C853">---</b></div></div><div class="box"><b>💬 المفاوضة - اقترح و جاوب :</b><div id="negoHistory"><p style="color:#999">مازال حتى اقتراح - كتب الثمن اللي بغيتي و صيفطو</p></div><div class="offer-row"><input id="newPrice" type="number" placeholder="شحال بغيتي تمشي ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="propose()">صيفط 💬</button></div></div><button class="accept" id="acceptBtn" onclick="acceptPrice()">✅ قبلت هاد الاقتراح ديال الثمن</button><p id="negoMsg" style="text-align:center;color:#666">صيفطنا الطلب للشيفور...</p></div></div>
 
 <div id="p-map" class="page"><div class="topbar"><button class="back" onclick="showPage('p-home')">⬅</button><b>الشيفور جاي 🚗💨</b></div><div id="mapRide">🚗</div><div class="sheet"><b style="text-align:center">🟢 الشيفور غادي فالطريق...<br>الثمن: <span id="finalPriceShow">50</span> درهم<br><span style="color:#FF6D00">⏳ تسنى الشيفور يوصل عندك</span></b><p id="clientRideInfo" style="text-align:center;color:#666"></p></div></div>
 
@@ -43,6 +42,7 @@
 var FB="https://jmdrive-maroc-2027-default-rtdb.firebaseio.com";
 var myPrice=50,vehicle="السيارة",persons=1,rides=0,earned=0,driverType="السيارة",driverPhotos={self:""},lastMyNego=null,lastDrivers=[],currentRide=null,driverHasArrived=false,driverFinishedPrice=0,searchTimer=null,clientPollTimer=null,adminClicks=0;
 var myLat=null,myLon=null,pickedLat=null,pickedLon=null,pickedPlace="",realMap=null,realMarker=null,driverRideMap=null,driverRideMarker=null,driverClientMarker=null,leafletLoading=false;
+var isTyping=false,typingValues={},lastDriverHTML="";
 try{rides=parseInt(localStorage.getItem('injarive_my_rides')||'0')||0;earned=parseInt(localStorage.getItem('injarive_my_earned')||'0')||0}catch(e){}
 function $(id){return document.getElementById(id)}
 function U(){return FB.replace(/\/$/,'')}
@@ -51,6 +51,14 @@ function fbGet(c){return fetch(U()+'/'+c+'.json').then(function(r){return r.json
 function fbUpd(c,k,d){try{fetch(U()+'/'+c+'/'+k+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(function(){})}catch(e){}}
 function fbDel(c,k){try{fetch(U()+'/'+c+'/'+k+'.json',{method:'DELETE'}).catch(function(){})}catch(e){}}
 function fbClear(c){try{fetch(U()+'/'+c+'.json',{method:'DELETE'}).catch(function(){})}catch(e){}}
+// ===== هادي هي اللي كتحمي الكتابة - ملي كتكتب ما كيتمسح والو =====
+function typingOn(){isTyping=true}
+function typingOff(){isTyping=false;setTimeout(function(){isTyping=false},500)}
+function saveTyping(inp){if(!inp||!inp.id)return;typingValues[inp.id]=inp.value}
+function restoreTyping(){
+  for(var id in typingValues){var el=$(id);if(el)el.value=typingValues[id]}
+  var np=$('newPrice');if(np&&typingValues['newPrice'])np.value=typingValues['newPrice'];
+}
 function showPage(id,type){
   if(id==='p-driver-login'&&isLogged()){id='p-wallet'}
   if(type){driverType=type;$('driverTypeIcon').textContent=type}
@@ -60,7 +68,7 @@ function showPage(id,type){
   if($('ridesCount'))$('ridesCount').textContent=rides;
   if($('earned'))$('earned').textContent=earned;
   if($('ridesCount2'))$('ridesCount2').textContent=rides;
-  if(id==='p-driver-home')startPoll();
+  if(id==='p-driver-home'){lastDriverHTML="";typingValues={};startPoll()}
   if(id==='p-wallet')afterSilent();
   if(id==='p-map-pick')initMapPick();
   if(id==='p-driver-ride')initDriverRideMap();
@@ -175,8 +183,6 @@ function initDriverRideMap(){
     $('drvDist').textContent='📍 الخريطة واجدة - 🔵 انت - 🔴 الكليان';
   });
 }
-
-/* ===== المفاوضة الحرة - اقتراحات كتبان فالبلاصة عند بجوج ===== */
 function offersHTML(nego){
   if(!nego||!nego.offers||!nego.offers.length)return '<p style="color:#999">مازال حتى اقتراح - كتب الثمن اللي بغيتي و صيفطو</p>';
   return nego.offers.map(function(o){
@@ -186,7 +192,6 @@ function offersHTML(nego){
   }).join('');
 }
 function saveOffer(reqId,who,price,driverPhone){
-  // كتبان فالبلاصة عند الآخر - كل 1.5 ثانية كيتجبد
   fbGet('negos').then(function(fb){
     var f=fb.slice().reverse().find(function(x){return x.reqId===reqId});
     var offer={who:who,price:parseInt(price),time:Date.now()};
@@ -205,7 +210,6 @@ function saveOffer(reqId,who,price,driverPhone){
       if(who==='client')lastMyNego=n;
       fbPush('negos',n);
     }
-    // تحديث فالبلاصة بلا ما يتسنى
     if(who==='client'){
       var h=$('negoHistory');if(h)h.innerHTML=offersHTML(lastMyNego);
       var p=$('clientProposalBox');if(p&&lastMyNego)p.innerHTML='<div class="box-y" style="text-align:center"><b>💬 المفاوضة :</b>'+offersHTML(lastMyNego)+'</div>';
@@ -216,8 +220,8 @@ function driverSendOffer(reqId){
   var inp=$('inp-'+reqId);var v=parseInt(inp?inp.value:'');if(!v)return alert('❌ كتب شحال بغيتي تمشي بعدا');
   var mePhone='';try{mePhone=localStorage.getItem('injarive_my_driver_phone')||''}catch(e){}
   saveOffer(reqId,'driver',v,mePhone);
+  delete typingValues['inp-'+reqId];
   if(inp)inp.value='';
-  // كتبان ليه هو فالبلاصة تحت الطلب
   var box=$('offers-'+reqId);if(box)box.innerHTML=box.innerHTML+'<div class="offer d"><b>🚗 انت قترحتي : '+v+' درهم</b></div>';
   alert('✅ صيفطنا اقتراحك : '+v+' درهم - الكليان غادي يشوفو فالبلاصة');
 }
@@ -237,11 +241,13 @@ function checkDrivers(){
     var mn=fb.slice().reverse().find(function(x){return x.reqId===reqId});
     if(mn){
       lastMyNego=mn;
-      // اقتراح الشيفور كيبان للكليان هنا فالبلاصة - فوق الشيفورا
       if(mn.offers&&mn.offers.length){
-        $('clientProposalBox').innerHTML='<div class="box-y"><b>💬 المفاوضة مع الشيفور :</b>'+offersHTML(mn)+'<div class="offer-row"><input id="clientQuickPrice" type="number" placeholder="جاوبو بشحال ؟"><button onclick="clientQuickOffer()">صيفط 💬</button></div><button class="accept" style="margin-top:8px" onclick="clientAccept()">✅ قبلت هاد الاقتراح</button></div>';
+        // ما كنمسحوش اللي كيكتبو الكليان هنا - كنحافظو عليه
+        var qv='';var qi=$('clientQuickPrice');if(qi)qv=qi.value;
+        $('clientProposalBox').innerHTML='<div class="box-y"><b>💬 المفاوضة مع الشيفور :</b>'+offersHTML(mn)+'<div class="offer-row"><input id="clientQuickPrice" type="number" placeholder="جاوبو بشحال ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="clientQuickOffer()">صيفط 💬</button></div><button class="accept" style="margin-top:8px" onclick="clientAccept()">✅ قبلت هاد الاقتراح</button></div>';
+        var nq=$('clientQuickPrice');if(nq&&qv)nq.value=qv;
       } else if(mn.driverPrice){
-        $('clientProposalBox').innerHTML='<div class="box-y" style="text-align:center">💬 الشيفور قترح: <b style="font-size:22px;color:#FF6D00">'+mn.driverPrice+' درهم</b><br><div class="offer-row"><input id="clientQuickPrice" type="number" placeholder="جاوبو بشحال ؟"><button onclick="clientQuickOffer()">صيفط 💬</button></div><button class="accept" style="margin-top:8px" onclick="clientAccept()">✅ قبلت هاد الاقتراح</button></div>';
+        $('clientProposalBox').innerHTML='<div class="box-y" style="text-align:center">💬 الشيفور قترح: <b style="font-size:22px;color:#FF6D00">'+mn.driverPrice+' درهم</b><br><div class="offer-row"><input id="clientQuickPrice" type="number" placeholder="جاوبو بشحال ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="clientQuickOffer()">صيفط 💬</button></div><button class="accept" style="margin-top:8px" onclick="clientAccept()">✅ قبلت هاد الاقتراح</button></div>';
       }
     }
   });
@@ -251,23 +257,26 @@ function clientQuickOffer(){
   var v=parseInt($('clientQuickPrice').value);if(!v)return alert('كتب الثمن بعدا');
   var reqId=localStorage.getItem('injarive_my_req');
   saveOffer(reqId,'client',v,lastMyNego?lastMyNego.driverPhone:'');
+  delete typingValues['clientQuickPrice'];
   $('clientQuickPrice').value='';
   alert('✅ صيفطنا اقتراحك : '+v+' درهم - الشيفور غادي يشوفو فالبلاصة');
 }
 function renderDriversList(){$('waitingCount').textContent='شيفورا أونلاين دابا: '+lastDrivers.length;if(!lastDrivers.length)return;$('searchBox').style.display='none';$('driversList').innerHTML=lastDrivers.map(function(d){return '<div class="driver"><img src="'+(d.photo||'https://i.pravatar.cc/100?img=12')+'"><div style="flex:1"><b>'+d.name+' ✅</b><p style="color:#666">🟢 أونلاين - '+d.vehicle+' - '+d.car+'</p></div><button style="background:#00E676;color:#fff;border:none;padding:12px;border-radius:12px;cursor:pointer;font-weight:900" onclick="chooseDriver(\''+d.phone+'\')">عزلو ✅</button></div>'}).join('')}
 function chooseDriver(ph){var on=lastDrivers.find(function(d){return d.phone===ph})||{name:'شيفور',car:'',vehicle:vehicle,photo:'https://i.pravatar.cc/100?img=12'};try{localStorage.setItem('injarive_chosen_driver',ph)}catch(e){};$('negoImg').src=on.photo||'https://i.pravatar.cc/100?img=12';$('negoName').textContent=on.name+' - '+on.car;$('negoCarInfo').textContent=on.vehicle+' - '+on.car;$('negoMy').textContent=myPrice+' درهم';if(lastMyNego&&lastMyNego.driverPrice){$('negoHis').textContent=lastMyNego.driverPrice+' درهم'}else{$('negoHis').textContent='--- تسنى الشيفور يقترح ---'}if(lastMyNego&&lastMyNego.offers){$('negoHistory').innerHTML=offersHTML(lastMyNego)}if(searchTimer)clearInterval(searchTimer);showPage('p-nego');searchTimer=setInterval(pollNego,1500);if(!lastMyNego){var neg={reqId:localStorage.getItem('injarive_my_req'),driverPhone:ph,clientPrice:parseInt(myPrice)||50,driverPrice:null,final:null,status:'waiting',created:Date.now(),offers:[{who:'client',price:parseInt(myPrice)||50,time:Date.now()}]};lastMyNego=neg;fbPush('negos',neg);$('negoHistory').innerHTML=offersHTML(neg)}}
-function pollNego(){fbGet('negos').then(function(fb){var reqId=localStorage.getItem('injarive_my_req');var n=fb.slice().reverse().find(function(x){return x.reqId===reqId});if(!n)return;lastMyNego=n;if(n.status==='driver_arrived'||n.status==='finished'){if(searchTimer)clearInterval(searchTimer);var fin=n.final||n.driverPrice||n.clientPrice||myPrice;$('finalPriceShow').textContent=fin;$('payAmount').textContent=fin;$('donePrice').textContent=fin;showPage('p-pay');return}if(n.offers&&n.offers.length){$('negoHistory').innerHTML=offersHTML(n)}if(n.driverPrice){$('negoHis').textContent=n.driverPrice+' درهم';$('negoMsg').textContent='💬 الشيفور قترح: '+n.driverPrice+' درهم';}if(n.final){$('negoFinal').textContent=n.final+' درهم ✅'}})}
+function pollNego(){
+  if(isTyping)return;
+  fbGet('negos').then(function(fb){var reqId=localStorage.getItem('injarive_my_req');var n=fb.slice().reverse().find(function(x){return x.reqId===reqId});if(!n)return;lastMyNego=n;if(n.status==='driver_arrived'||n.status==='finished'){if(searchTimer)clearInterval(searchTimer);var fin=n.final||n.driverPrice||n.clientPrice||myPrice;$('finalPriceShow').textContent=fin;$('payAmount').textContent=fin;$('donePrice').textContent=fin;showPage('p-pay');return}if(n.offers&&n.offers.length){$('negoHistory').innerHTML=offersHTML(n)}if(n.driverPrice){$('negoHis').textContent=n.driverPrice+' درهم';$('negoMsg').textContent='💬 الشيفور قترح: '+n.driverPrice+' درهم';}if(n.final){$('negoFinal').textContent=n.final+' درهم ✅'}})}
 function propose(){
   var v=parseInt($('newPrice').value);if(!v)return alert('كتب الثمن');
   if(!lastMyNego)return alert('عزل الشيفور بعدا');
   saveOffer(lastMyNego.reqId,'client',v,lastMyNego.driverPhone);
   lastMyNego.clientPrice=v;$('negoMy').textContent=v+' درهم';
+  delete typingValues['newPrice'];
   $('newPrice').value='';
   alert('✅ صيفطنا اقتراحك : '+v+' درهم - الشيفور غادي يشوفو فالبلاصة');
 }
 function acceptPrice(){
   if(!lastMyNego)return;
-  // آخر اقتراح هو اللي كيتقبل - ديال الشيفور ولا ديالك
   var fin=lastMyNego.driverPrice||lastMyNego.final||lastMyNego.clientPrice||myPrice;
   if(lastMyNego.offers&&lastMyNego.offers.length)fin=lastMyNego.offers[lastMyNego.offers.length-1].price;
   $('finalPriceShow').textContent=fin;$('payAmount').textContent=fin;$('donePrice').textContent=fin;if(searchTimer)clearInterval(searchTimer);showPage('p-map');$('clientRideInfo').textContent='📍 من: '+$('sFrom').textContent+' - 🎯 لين: '+$('sTo').textContent;startClientPoll();fbGet('negos').then(function(fb){var f=fb.slice().reverse().find(function(x){return x.reqId===lastMyNego.reqId});if(f&&f._fbKey){var u=JSON.parse(JSON.stringify(f));delete u._fbKey;u.final=fin;u.status='accepted';fbUpd('negos',f._fbKey,u)}})}
@@ -275,21 +284,41 @@ function clientAccept(){acceptPrice()}
 function startClientPoll(){if(clientPollTimer)clearInterval(clientPollTimer);clientPollTimer=setInterval(function(){fbGet('negos').then(function(fb){var reqId=localStorage.getItem('injarive_my_req');var n=fb.slice().reverse().find(function(x){return x.reqId===reqId});if(n&&(n.status==='driver_arrived'||n.status==='finished')){clearInterval(clientPollTimer);var fin=n.final||n.driverPrice||n.clientPrice||myPrice;$('finalPriceShow').textContent=fin;$('payAmount').textContent=fin;$('donePrice').textContent=fin;showPage('p-pay')}})},1500)}
 function startPoll(){if(searchTimer)clearInterval(searchTimer);searchTimer=setInterval(renderDriverRequests,2000);renderDriverRequests()}
 function renderDriverRequests(){
+  // 1 - إلا كان الشيفور كيكتب - ما كنعاودوش نرسمو والو - كيبقى كيكتب على خاطرو
+  var active=document.activeElement;
+  var typingNow=isTyping||(active&&active.id&&active.id.indexOf('inp-')===0);
   fbGet('requests').then(function(fbReqs){
     if(fbReqs&&fbReqs.length)setReq(fbReqs);
     var reqs=getReq().filter(function(r){return !r.status||r.status==='waiting'});
     var mePhone='';try{mePhone=localStorage.getItem('injarive_my_driver_phone')||''}catch(e){};
     var box=$('driverRequests');if(!box)return;
-    if(!reqs.length){box.innerHTML='<div class="box" style="text-align:center;color:#666">⏳ تسنى... حتى يجي شي طلب حقيقي من شي كليان...<br>بقى هنا - غادي يطلع ليك فالبلاصة</div>';return}
+    if(!reqs.length){
+      if(typingNow)return;
+      box.innerHTML='<div class="box" style="text-align:center;color:#666">⏳ تسنى... حتى يجي شي طلب حقيقي من شي كليان...<br>بقى هنا - غادي يطلع ليك فالبلاصة</div>';return;
+    }
     fbGet('negos').then(function(negos){
       var h='';
       reqs.slice().reverse().forEach(function(r){
         var n=negos.slice().reverse().find(function(x){return x.reqId===r.id});
-        // هنا كيبان اقتراح الكليان تحت الطلب ديالو - و بلاصة تجاوبو
         var hist=n?offersHTML(n):'<p style="color:#999">الكليان قترح : '+r.price+' درهم - جاوبو هنا 👇</p>';
-        h+='<div class="box" style="border:2px solid #00E676;margin-bottom:10px"><b>📍 من: '+r.from+'</b><br>🎯 لين: '+r.to+'<br>💰 '+r.price+' درهم - 👥 '+r.persons+' - '+r.vehicle+'<br><b>💬 المفاوضة مع هاد الكليان :</b><div id="offers-'+r.id+'">'+hist+'</div><div class="offer-row"><input id="inp-'+r.id+'" type="number" placeholder="شحال بغيتي تمشي ؟"><button onclick="driverSendOffer(\''+r.id+'\')">صيفط 💬</button></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="driverAcceptReq(\''+r.id+'\')">✅ قبلت هاد الكورسة</button></div></div>';
+        h+='<div class="box" style="border:2px solid #00E676;margin-bottom:10px"><b>📍 من: '+r.from+'</b><br>🎯 لين: '+r.to+'<br>💰 '+r.price+' درهم - 👥 '+r.persons+' - '+r.vehicle+'<br><b>💬 المفاوضة مع هاد الكليان :</b><div id="offers-'+r.id+'">'+hist+'</div><div class="offer-row"><input id="inp-'+r.id+'" type="number" placeholder="شحال بغيتي تمشي ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="driverSendOffer(\''+r.id+'\')">صيفط 💬</button></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="driverAcceptReq(\''+r.id+'\')">✅ قبلت هاد الكورسة</button></div></div>';
       });
+      // 2 - إلا كان كيكتب - ما كنبدلوش الصفحة - غير كنزيدو الاقتراحات الجداد فالبلاصة اللي كيبانو فيها - بلا ما نمسحو الكتابة
+      if(typingNow){
+        // كنحدثو غير تاريخ الاقتراحات - ما كنمسحوش المدخلات
+        reqs.slice().reverse().forEach(function(r){
+          var n=negos.slice().reverse().find(function(x){return x.reqId===r.id});
+          var ob=$('offers-'+r.id);if(ob&&n)ob.innerHTML=offersHTML(n);
+        });
+        return;
+      }
+      // 3 - إلا ما كانش كيكتب - و تبدل والو - ما كنعاودوش نرسمو - باش ما يتحركش
+      if(h===lastDriverHTML)return;
+      lastDriverHTML=h;
+      var focusedId=active?active.id:null;
       box.innerHTML=h;
+      restoreTyping();
+      if(focusedId){var fe=$(focusedId);if(fe)fe.focus()}
     });
     try{var me={name:localStorage.getItem('injarive_my_driver_name')||'شيفور',phone:mePhone,car:localStorage.getItem('injarive_my_driver_car')||'',vehicle:localStorage.getItem('injarive_my_driver_type')||'السيارة',type:localStorage.getItem('injarive_my_driver_type')||'السيارة',photo:localStorage.getItem('injarive_my_driver_photo')||'',lastSeen:Date.now()};fbPush('online',me)}catch(e){}
   });
