@@ -42,7 +42,7 @@
 var FB="https://jmdrive-maroc-2027-default-rtdb.firebaseio.com";
 var myPrice=50,vehicle="السيارة",persons=1,rides=0,earned=0,driverType="السيارة",driverPhotos={self:""},lastMyNego=null,lastDrivers=[],currentRide=null,driverHasArrived=false,driverFinishedPrice=0,searchTimer=null,clientPollTimer=null,adminClicks=0;
 var myLat=null,myLon=null,pickedLat=null,pickedLon=null,pickedPlace="",realMap=null,realMarker=null,driverRideMap=null,driverRideMarker=null,driverClientMarker=null,leafletLoading=false;
-var isTyping=false,typingValues={},lastDriverHTML="",negoKeyCache={},currentDriverType="السيارة",lastLiveOfferTime=0,lastLiveOfferPrice=0,lastClientLiveTime=0,lastClientLivePrice=0,myCurrentReq=null;
+var isTyping=false,typingValues={},lastDriverHTML="",negoKeyCache={},currentDriverType="السيارة",lastLiveOfferTime=0,lastLiveOfferPrice=0,lastClientLiveTime=0,lastClientLivePrice=0,myCurrentReq=null,seenLiveKeys={};
 try{rides=parseInt(localStorage.getItem('injarive_my_rides')||'0')||0;earned=parseInt(localStorage.getItem('injarive_my_earned')||'0')||0}catch(e){}
 function $(id){return document.getElementById(id)}
 function U(){return FB.replace(/\/$/,'')}
@@ -257,7 +257,7 @@ function saveOffer(reqId,who,price,driverPhone){
   } else {
     var box=$('offers-'+reqId);if(box)box.innerHTML=box.innerHTML+'<div class="offer d"><b>🚗 انت قترحتي : '+price+' درهم</b></div>';
   }
-  fbPush('offers_live',{reqId:reqId,who:who,price:parseInt(price),driverPhone:driverPhone||'',time:Date.now()});
+  fbPush('offers_live',{reqId:reqId,who:who,price:parseInt(price),driverPhone:driverPhone||'',time:Date.now(),routeFrom:myCurrentReq?myCurrentReq.from:($('sFrom')?$('sFrom').textContent:''),routeTo:myCurrentReq?myCurrentReq.to:($('sTo')?$('sTo').textContent:'')});
   var key=negoKeyCache[reqId];
   if(key){
     var cur=lastMyNego&&lastMyNego.reqId===reqId?JSON.parse(JSON.stringify(lastMyNego)):{reqId:reqId,offers:[offer],clientPrice:who==='client'?parseInt(price):0,driverPrice:who==='driver'?parseInt(price):null,status:'waiting',created:Date.now()};
@@ -289,7 +289,6 @@ function fbPushReturn(c,d){
   try{fetch(U()+'/'+c+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j&&j.name&&d.reqId)negoKeyCache[d.reqId]=j.name}).catch(function(){})}catch(e){}
   return null;
 }
-/* ===== الكليان - برك عليها تسيفطلو - دغيا ===== */
 function clientSendToDriver(){
   var reqId=localStorage.getItem('injarive_my_req');if(!reqId)return alert('دير طلب بعدا');
   var price=parseInt(myPrice)||50;
@@ -298,11 +297,10 @@ function clientSendToDriver(){
   myPrice=price;
   var lbl=$('sendPriceLabel');if(lbl)lbl.textContent=price;
   var btn=$('sendToDriverBtn');if(btn)btn.textContent='⏳ كنسيفطو...';
-  // 1 - كتصيفط 3 مرات باش توصل وخا الكونيكسيون ضعيف - الطلب + اقتراح حي + مفاوضة
   var req=myCurrentReq||{id:reqId,from:$('sFrom')?$('sFrom').textContent:($('from')?$('from').value:''),to:$('sTo')?$('sTo').textContent:($('to')?$('to').value:''),price:price,vehicle:vehicle,persons:persons,when:'دابا',lat:myLat,lon:myLon,toLat:pickedLat,toLon:pickedLon,time:Date.now(),status:'waiting'};
   req.price=price;req.time=Date.now();
   fbPush('requests',req);
-  fbPush('offers_live',{reqId:reqId,who:'client',price:price,driverPhone:lastMyNego?lastMyNego.driverPhone:'',time:Date.now(),force:true});
+  fbPush('offers_live',{reqId:reqId,who:'client',price:price,driverPhone:lastMyNego?lastMyNego.driverPhone:'',time:Date.now(),force:true,routeFrom:req.from,routeTo:req.to});
   saveOffer(reqId,'client',price,lastMyNego?lastMyNego.driverPhone:'');
   var m1=$('clientSentLive');if(m1)m1.textContent='✅ صيفطنا '+price+' درهم للشيفورا دابا - كيبان ليهم فالبلاصة';
   var m2=$('clientSentMsg');if(m2)m2.textContent='✅ صيفطنا '+price+' درهم للشيفور دابا';
@@ -314,11 +312,17 @@ function driverSendOffer(reqId){
   var mePhone=getMyDriver(currentDriverType,'phone')||'';
   var meName=getMyDriver(currentDriverType,'name')||'شيفور';
   var meCar=getMyDriver(currentDriverType,'car')||'';
+  // مهم : الشيفور كيصيفط للطلب الجديد اللي باين فوق - و كيصيفطو لكل الطلبات الجداد باش يوصل للكليان واخا تبدل الطلب
+  var allReqs=getReq().filter(function(r){return (!r.status||r.status==='waiting')&&r.time>Date.now()-600000});
   saveOffer(reqId,'driver',v,mePhone);
+  allReqs.forEach(function(r){if(r.id!==reqId){fbPush('offers_live',{reqId:r.id,who:'driver',price:v,driverPhone:mePhone,time:Date.now(),routeFrom:r.from,routeTo:r.to})}});
+  // و هادي هي اللي كتخلي الكليان يشوفو واخا الطلب ديالو تبدل - كتبقى اقتراح عام جديد
+  fbPush('offers_live',{reqId:'LATEST',who:'driver',price:v,driverPhone:mePhone,time:Date.now(),routeFrom:myCurrentReq?myCurrentReq.from:'',routeTo:myCurrentReq?myCurrentReq.to:''});
   delete typingValues['inp-'+reqId];
   if(inp)inp.value='';
   var m=$('sent-'+reqId);if(m)m.textContent='✅ صيفطنا : '+v+' درهم - الكليان غادي يشوفو فالبلاصة دابا';
   try{localStorage.setItem('injarive_last_offer_driver_'+reqId,JSON.stringify({phone:mePhone,name:meName,car:meCar,price:v}))}catch(e){}
+  try{localStorage.setItem('injarive_last_offer_driver_LATEST',JSON.stringify({phone:mePhone,name:meName,car:meCar,price:v}))}catch(e){}
 }
 function findDrivers(){
   if(!$('clientTerms').checked)return alert('❌ علم على ✅ قريت و وافقت');
@@ -326,35 +330,53 @@ function findDrivers(){
   myPrice=$('price').value||50;$('sFrom').textContent=f;$('sTo').textContent=t;$('sPrice').textContent=myPrice;$('sVehicle').textContent=vehicle;$('sPersons').textContent=persons;
   var lbl=$('sendPriceLabel');if(lbl)lbl.textContent=myPrice;
   var id='req_'+Date.now()+'_'+Math.floor(Math.random()*1000);try{localStorage.setItem('injarive_my_req',id)}catch(e){}
-  lastMyNego=null;currentRide=null;lastLiveOfferTime=0;lastLiveOfferPrice=0;lastClientLiveTime=0;
+  lastMyNego=null;currentRide=null;lastLiveOfferTime=0;lastLiveOfferPrice=0;lastClientLiveTime=0;seenLiveKeys={};
   var nr={id:id,from:f,to:t,price:myPrice,vehicle:vehicle,persons:persons,when:'دابا',lat:myLat,lon:myLon,toLat:pickedLat,toLon:pickedLon,time:Date.now(),status:'waiting'};myCurrentReq=nr;var reqs=getReq();reqs.push(nr);setReq(reqs);fbPush('requests',nr);
-  // الاقتراح الأول كيصيفط نيشان فالبلاصة السريعة - بلا ما يتسنى
-  fbPush('offers_live',{reqId:id,who:'client',price:parseInt(myPrice)||50,driverPhone:'',time:Date.now(),force:true});
+  fbPush('offers_live',{reqId:id,who:'client',price:parseInt(myPrice)||50,driverPhone:'',time:Date.now(),force:true,routeFrom:f,routeTo:t});
   showPage('p-drivers');$('driversList').innerHTML='';$('clientProposalBox').innerHTML='';if($('liveOfferBox'))$('liveOfferBox').innerHTML='';var cl=$('clientSentLive');if(cl)cl.textContent='✅ صيفطنا اقتراحك '+myPrice+' درهم - الشيفورا كيشوفوه دابا';
   if(searchTimer)clearInterval(searchTimer);searchTimer=setInterval(checkDrivers,500);checkDrivers();
 }
+/* الكليان - كيشوف اقتراح الشيفور - واخا الطلب تبدل - كيقلب على أجدد اقتراح */
 function checkLiveOffers(){
-  var reqId=localStorage.getItem('injarive_my_req');if(!reqId)return;
   fbGet('offers_live').then(function(list){
     if(!list||!list.length)return;
-    var mine=list.filter(function(x){return x.reqId===reqId&&x.who==='driver'}).sort(function(a,b){return b.time-a.time});
+    var reqId=localStorage.getItem('injarive_my_req');
+    var now=Date.now();
+    var mine=list.filter(function(x){return x.who==='driver'&&x.time>now-120000});
     if(!mine.length)return;
-    var latest=mine[0];
-    if(latest.time===lastLiveOfferTime&&latest.price===lastLiveOfferPrice)return;
-    lastLiveOfferTime=latest.time;lastLiveOfferPrice=latest.price;
+    // الأولوية : نفس الطلب - من بعد : أجدد واحد
+    var exact=mine.filter(function(x){return x.reqId===reqId});
+    var pool=exact.length?exact:mine;
+    pool.sort(function(a,b){return b.time-a.time});
+    var latest=pool[0];
+    var key=(latest._fbKey||'')+'_'+latest.time+'_'+latest.price;
+    if(seenLiveKeys[key])return;
+    // إلا كان نفس الثمن و نفس الوقت اللي بان قبل - ما نعاودوش
+    if(latest.time===lastLiveOfferTime&&latest.price===lastLiveOfferPrice&&latest.reqId===reqId)return;
+    seenLiveKeys[key]=true;lastLiveOfferTime=latest.time;lastLiveOfferPrice=latest.price;
+    // الكليان كيولي مربوط بهاد الطلب اللي صيفط فيه الشيفور - باش المفاوضة تكمل
+    if(latest.reqId&&latest.reqId!=='LATEST'&&latest.reqId!==reqId){
+      try{localStorage.setItem('injarive_my_req',latest.reqId)}catch(e){}
+      reqId=latest.reqId;
+      if(lastMyNego)lastMyNego.reqId=latest.reqId;
+    }
     if(!lastMyNego)lastMyNego={reqId:reqId,driverPhone:latest.driverPhone||'',clientPrice:parseInt(myPrice)||50,driverPrice:latest.price,offers:[{who:'client',price:parseInt(myPrice)||50,time:Date.now()},{who:'driver',price:latest.price,time:latest.time}]};
     else{
       if(!lastMyNego.offers)lastMyNego.offers=[];
       if(!lastMyNego.offers.some(function(o){return o.who==='driver'&&o.price===latest.price}))lastMyNego.offers.push({who:'driver',price:latest.price,time:latest.time});
-      lastMyNego.driverPrice=latest.price;lastMyNego.driverPhone=latest.driverPhone||lastMyNego.driverPhone;
+      lastMyNego.driverPrice=latest.price;lastMyNego.driverPhone=latest.driverPhone||lastMyNego.driverPhone;lastMyNego.reqId=reqId;
     }
-    var box=$('liveOfferBox');if(!box)return;
-    box.innerHTML='<div class="live-offer">🔥 الشيفور صيفط ليك اقتراح فالبلاصة !<br><b style="font-size:28px">🚗 '+latest.price+' درهم</b><br><button class="accept" style="margin-top:8px" onclick="openLiveOffer('+latest.price+',\''+(latest.driverPhone||'')+'\')">👆 برك هنا باش تفاوض معاه - و تجاوبو</button></div>';
+    try{localStorage.setItem('injarive_last_offer_driver_'+reqId,JSON.stringify({phone:latest.driverPhone||'',name:'شيفور',car:'',price:latest.price}))}catch(e){}
+    var box=$('liveOfferBox');if(box){
+      box.innerHTML='<div class="live-offer">🔥 الشيفور صيفط ليك اقتراح فالبلاصة !<br><b style="font-size:28px">🚗 '+latest.price+' درهم</b><br><button class="accept" style="margin-top:8px" onclick="openLiveOffer('+latest.price+',\''+(latest.driverPhone||'')+'\')">👆 برك هنا باش تفاوض معاه - و تجاوبو</button></div>';
+    }
     var p=$('clientProposalBox');if(p)p.innerHTML='<div class="box-y"><b>💬 المفاوضة :</b>'+offersHTML(lastMyNego)+'<div class="offer-row"><input id="clientQuickPrice" type="number" placeholder="جاوبو بشحال ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="clientQuickOffer()">صيفط 💬</button></div></div>';
+    var h=$('negoHistory');if(h)h.innerHTML=offersHTML(lastMyNego);
+    var his=$('negoHis');if(his)his.textContent=latest.price+' درهم';
+    var nm=$('negoMsg');if(nm)nm.textContent='💬 الشيفور قترح: '+latest.price+' درهم - جاوبو دابا';
     if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}
   });
 }
-/* الشيفور - كيجبد اقتراح الكليان كل 0.5 ثانية - واخا كيكتب */
 function checkLiveOffersDriver(){
   fbGet('offers_live').then(function(list){
     if(!list||!list.length)return;
@@ -363,10 +385,8 @@ function checkLiveOffersDriver(){
     var fresh=list.filter(function(x){return x.who==='client'&&x.time>Date.now()-120000});
     fresh.sort(function(a,b){return b.time-a.time});
     var latest=fresh[0];if(!latest)return;
-    // إلا كان نفس الاقتراح اللي بان قبل - ما نعاودوش
     if(latest.time===lastClientLiveTime&&latest.price===lastClientLivePrice)return;
     lastClientLiveTime=latest.time;lastClientLivePrice=latest.price;
-    // كيبان فوق الطلبات فالبلاصة - واخا الشيفور كيكتب
     var r=reqs.find(function(x){return x.id===latest.reqId})||reqs[reqs.length-1];
     if(!r)return;
     box.innerHTML='<div class="live-client">🔥 الكليان صيفط ليك اقتراح جديد فالبلاصة !<br><b style="font-size:24px">👨‍🦱 '+latest.price+' درهم</b> - 📍 '+(r.from||'')+' ➡️ '+(r.to||'')+'<br><button class="accept" style="margin-top:8px" onclick="driverJumpToReq(\''+latest.reqId+'\')">👆 برك هنا باش تجاوبو</button></div>';
@@ -379,7 +399,7 @@ function driverJumpToReq(reqId){
   var inp=$('inp-'+reqId);if(inp)inp.focus();
 }
 function openLiveOffer(price,driverPhone){
-  var saved='';try{saved=localStorage.getItem('injarive_last_offer_driver_'+localStorage.getItem('injarive_my_req'))||''}catch(e){}
+  var saved='';try{saved=localStorage.getItem('injarive_last_offer_driver_'+localStorage.getItem('injarive_my_req'))||localStorage.getItem('injarive_last_offer_driver_LATEST')||''}catch(e){}
   var info=saved?JSON.parse(saved):{phone:driverPhone,name:'شيفور',car:''};
   if(!lastMyNego)lastMyNego={reqId:localStorage.getItem('injarive_my_req'),driverPhone:info.phone,clientPrice:parseInt(myPrice)||50,driverPrice:price,offers:[{who:'client',price:parseInt(myPrice)||50,time:Date.now()},{who:'driver',price:price,time:Date.now()}]};
   lastDrivers=[{phone:info.phone,name:info.name||'شيفور',car:info.car||'',vehicle:vehicle,photo:'https://i.pravatar.cc/100?img=12'}];
@@ -423,7 +443,6 @@ function pollNego(){
 function propose(){
   var v=parseInt($('newPrice').value);if(!v)return alert('كتب الثمن');
   if(!lastMyNego){
-    // يلا مازال ما عزلش شيفور - كيصيفطو للشيفورا كاملين
     clientSendToDriver();return;
   }
   myPrice=v;var lbl=$('sendPriceLabel');if(lbl)lbl.textContent=v;
@@ -446,12 +465,15 @@ function renderDriverRequests(){
   var typingNow=isTyping||(active&&active.id&&active.id.indexOf('inp-')===0);
   fbGet('requests').then(function(fbReqs){
     if(fbReqs&&fbReqs.length)setReq(fbReqs);
-    var reqs=getReq().filter(function(r){return !r.status||r.status==='waiting'});
+    // غير الطلبات الجداد ديال آخر 10 دقايق - القدام كيتحيدو باش الشيفور ما يغلطش
+    var reqs=getReq().filter(function(r){return (!r.status||r.status==='waiting')&&(!r.time||r.time>Date.now()-600000)});
+    reqs.sort(function(a,b){return (b.time||0)-(a.time||0)});
+    reqs=reqs.slice(0,3);
     var mePhone=getMyDriver(currentDriverType,'phone')||'';
     var box=$('driverRequests');if(!box)return;
     if(!reqs.length){
       if(typingNow)return;
-      box.innerHTML='<div class="box" style="text-align:center;color:#666">⏳ تسنى... حتى يجي شي طلب حقيقي من شي كليان...<br>بقى هنا - غادي يطلع ليك فالبلاصة</div>';return;
+      box.innerHTML='<div class="box" style="text-align:center;color:#666">⏳ تسنى... حتى يجي شي طلب جديد...<br>بقى هنا - غادي يطلع ليك فالبلاصة</div>';return;
     }
     fbGet('negos').then(function(negos){
       negos.forEach(function(n){if(n._fbKey&&n.reqId)negoKeyCache[n.reqId]=n._fbKey});
@@ -461,7 +483,6 @@ function renderDriverRequests(){
         var hist=n?offersHTML(n):'<p style="color:#999">الكليان قترح : '+r.price+' درهم - جاوبو هنا 👇</p>';
         h+='<div class="box" id="card-'+r.id+'" style="border:2px solid #00E676;margin-bottom:10px"><b>📍 من: '+r.from+'</b><br>🎯 لين: '+r.to+'<br>💰 '+r.price+' درهم - 👥 '+r.persons+' - '+r.vehicle+'<br><b>💬 المفاوضة مع هاد الكليان :</b><div id="offers-'+r.id+'">'+hist+'</div><p id="sent-'+r.id+'" class="sent"></p><div class="offer-row"><input id="inp-'+r.id+'" type="number" placeholder="شحال بغيتي تمشي ؟" onfocus="typingOn()" onblur="typingOff()" oninput="saveTyping(this)"><button onclick="driverSendOffer(\''+r.id+'\')">صيفط 💬</button></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="driverAcceptReq(\''+r.id+'\')">✅ قبلت هاد الكورسة</button></div></div>';
       });
-      // واخا كيكتب - إلا جا طلب جديد - كيبان ليه - و الكتابة كتبقى
       var hasNew=false;
       reqs.forEach(function(r){if(!$('card-'+r.id))hasNew=true});
       if(typingNow&&!hasNew){
